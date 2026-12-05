@@ -375,10 +375,10 @@ export default function Home() {
         {mode === "brands" && <button className="primary" disabled={loading} type="submit">{loading ? "Yükleniyor..." : "708+ marka kataloğunu getir"}</button>}
         {mode === "vin" && query.trim().length === 19 && <div className="notice vin-preview">
           <strong>19 karakter girdiniz.</strong>
-          <p>Standart şasi numarası 17 karakterdir. İlk 17 karakteri ayrı deneyebilirsiniz; son iki karakter sorguya dahil edilmeyecek.</p>
+          <p>Standart şasi numarası 17 karakterdir. İlk 17 karakteri deneyebilirsiniz; ancak bunun doğru şasi numarası olduğunu garanti etmez. Araç üzerindeki damgayla karşılaştırın.</p>
           <div className="vin-preview-values">
-            <span><small>İlk 17 karakter</small><b>{query.trim().toUpperCase().slice(0, 17)}</b></span>
-            <span><small>Son iki karakter</small><b>{query.trim().toUpperCase().slice(17)}</b></span>
+            <span><small>İlk 17 karakter · {query.trim().slice(0, 17).length}/17</small><b>{query.trim().toUpperCase().slice(0, 17)}</b></span>
+            <span><small>Sondaki 2 karakter</small><b>{query.trim().toUpperCase().slice(17)}</b></span>
           </div>
           <button className="secondary" type="button" disabled={loading} onClick={() => void tryFirst17Characters()}>
             {loading ? "Kontrol ediliyor..." : "İlk 17 karakterle dene"}
