@@ -158,6 +158,22 @@ export default function Home() {
     if (!response.ok || !data.ok) throw new Error(data.error ?? "Sorgu başarısız.");
     return data;
   }
+  async function tryFirst17Characters() {
+    const candidate = query.trim().toUpperCase().slice(0, 17);
+    if (candidate.length !== 17 || loading) return;
+    setQuery(candidate);
+    resetResults();
+    setLoading(true);
+    try {
+      const data = await api(`/api/vin?vin=${encodeURIComponent(candidate)}`);
+      setVehicle(data.vehicle as Vehicle);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Şasi numarası çözümlenemedi.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (mode === "analogs" && !brand.trim()) { setError("Muadil araması için marka gerekli. OEM numarası için araç markasını (örn. VW), aftermarket numarası için parça üreticisini (örn. BOSCH) girin."); return; }
@@ -357,6 +373,17 @@ export default function Home() {
           <button className="primary" disabled={loading || (mode !== "vehicles" && !query.trim()) || (mode === "vehicles" && !brand.trim() && !model.trim() && !year.trim()) || (mode === "analogs" && !brand.trim())}>{loading ? "Sorgulanıyor..." : "Sorgula"}</button>
         </div>}
         {mode === "brands" && <button className="primary" disabled={loading} type="submit">{loading ? "Yükleniyor..." : "708+ marka kataloğunu getir"}</button>}
+        {mode === "vin" && query.trim().length === 19 && <div className="notice vin-preview">
+          <strong>19 karakter girdiniz.</strong>
+          <p>Standart şasi numarası 17 karakterdir. İlk 17 karakteri ayrı deneyebilirsiniz; son iki karakter sorguya dahil edilmeyecek.</p>
+          <div className="vin-preview-values">
+            <span><small>İlk 17 karakter</small><b>{query.trim().toUpperCase().slice(0, 17)}</b></span>
+            <span><small>Son iki karakter</small><b>{query.trim().toUpperCase().slice(17)}</b></span>
+          </div>
+          <button className="secondary" type="button" disabled={loading} onClick={() => void tryFirst17Characters()}>
+            {loading ? "Kontrol ediliyor..." : "İlk 17 karakterle dene"}
+          </button>
+        </div>}
         <p className="hint">
           {mode === "vin" ? "Şasi numarası çözümleme şu anda NHTSA vPIC kullanır. Pazar kapsamı üreticiye göre değişebilir." :
            mode === "oem" ? "OEM araması plan.parts Aftermarket kataloğunda gerçek kayıt arar." :
