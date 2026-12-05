@@ -52,8 +52,8 @@ export default function OrderTrackingPage() {
         <div className="tracking-help-icon">✳</div>
         <span className="tracking-kicker">YARDIMA MI İHTİYACINIZ VAR?</span>
         <h3>Siparişinizle ilgili<br/>yanınızdayız.</h3>
-        <p>WhatsApp'tan bize ulaşın. “Siparişim nerede?” yazmanız yeterli.</p>
-        <a href="https://wa.me/905330980559?text=Merhaba%2C%20sipari%C5%9Fimin%20durumunu%20%C3%B6%C4%9Frenmek%20istiyorum." target="_blank" rel="noreferrer">WhatsApp'tan sorun <span>↗</span></a>
+        <p>WhatsApp&apos;tan bize ulaşın. “Siparişim nerede?” yazmanız yeterli.</p>
+        <a href="https://wa.me/905330980559?text=Merhaba%2C%20sipari%C5%9Fimin%20durumunu%20%C3%B6%C4%9Frenmek%20istiyorum." target="_blank" rel="noreferrer">WhatsApp&apos;tan sorun <span>↗</span></a>
         <div className="tracking-account">Üye misiniz? Siparişlerinizi <Link href="/hesabim#orders">Hesabım → Siparişlerim</Link> bölümünden takip edebilirsiniz.</div>
       </aside>
     </section>
