@@ -282,15 +282,33 @@ export default function Home() {
 
   return <main className="shell">
     <header className="topbar">
-      <div className="brand"><span className="brandmark">PA</span> PARÇA ATLASI</div>
-      <span className="pill">Çok kaynaklı otomotiv parça araştırması</span>
+      <a className="brand" href="#" aria-label="Parça Atlası ana sayfa"><span className="brandmark"><span>PA</span><i/></span><span>PARÇA <b>ATLASI</b><small>OTOMOTİV PARÇA ARAŞTIRMA</small></span></a>
+      <nav className="topnav" aria-label="Ana menü">
+        <a href="#arama-paneli">Parça arama</a><a href="#ozellikler">Katalog kapsamı</a><a href="#kaynak-notu">Veri yaklaşımı</a>
+      </nav>
+      <a className="top-cta" href="#arama-paneli">Şasi numarasıyla bul <span>↗</span></a>
     </header>
     <section className="hero">
-      <div className="eyebrow">ŞASİ NO · OEM · MUADİL · UYUMLULUK · KATALOG</div>
-      <h1>Doğru parçayı,<br/>doğru araç için bulun.</h1>
-      <p className="sub">Araç kimliğini çözümleyin, OEM numaralarını ve eşdeğerlerini araştırın; katalog uyumluluğunu kaynak verisiyle inceleyin.</p>
+      <div className="hero-copy">
+        <div className="eyebrow"><span/> OTOMOTİV PARÇA KEŞİF PLATFORMU</div>
+        <h1>Aracınızı tanıyın.<br/><em>Doğru parçaya</em> ulaşın.</h1>
+        <p className="sub">Şasi numarasından araç bilgilerini çözümleyin; OEM numarası, muadil seçenekler ve katalog uyumluluğunu tek yerde araştırın.</p>
+        <div className="hero-actions"><a className="hero-primary" href="#arama-paneli">Şasi numarasıyla başla <span>→</span></a><a className="hero-secondary" href="#arama-paneli">Parça numarası ara</a></div>
+        <div className="hero-proof"><span>●</span> Kaynak bilgisi görünür <i/> <span>●</span> Uyumluluk ayrı doğrulanır</div>
+      </div>
+      <div className="hero-art" aria-hidden="true">
+        <div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/>
+        <div className="art-core"><svg viewBox="0 0 360 360" role="presentation">
+          <circle cx="180" cy="180" r="145" className="disc-ring"/><circle cx="180" cy="180" r="119" className="disc-inner"/><circle cx="180" cy="180" r="78" className="disc-hub"/>
+          {Array.from({length:8},(_,i)=><rect key={i} x="172" y="47" width="16" height="42" rx="7" transform={`rotate(${i*45} 180 180)`} className="disc-slot"/>)}
+          <circle cx="180" cy="180" r="31" className="disc-center"/>{Array.from({length:5},(_,i)=><circle key={i} cx={180+Math.cos(i*Math.PI*2/5)*48} cy={180+Math.sin(i*Math.PI*2/5)*48} r="5" className="disc-bolt"/>)}
+        </svg></div>
+        <div className="art-label label-top"><b>OE</b><span>ORİJİNAL REFERANS</span></div><div className="art-label label-bottom"><b>↗</b><span>MUADİL KATALOĞU</span></div>
+        <div className="art-coordinate">PA / 01 — PART IDENTIFICATION</div>
+      </div>
+      <div className="hero-index"><b>01</b><span>PARÇA ATLASI</span><i/></div>
     </section>
-    <section className="panel">
+    <section className="panel" id="arama-paneli">
       <div className="tabs">
         {(Object.keys(labels) as Mode[]).map(key => <button type="button" key={key} className={`tab ${mode === key ? "active" : ""}`} onClick={() => {setMode(key);setBrand("");setModel("");setYear("");resetResults();}}>{labels[key]}</button>)}
       </div>
@@ -413,11 +431,11 @@ export default function Home() {
       {oemResults !== null && <><h3>Şema ve OEM parça sonuçları</h3><pre className="json">{pretty(oemResults)}</pre></>}
       <p className="hint">OEM şasi numarası katalog API&apos;si beta durumundadır. Ağaçta yaprak düğümler yüklenince şema, pozisyon ve OEM numaraları sonuçlarda görünür.</p>
     </section>}
-    <section className="features">
+    <section className="features" id="ozellikler">
       <article className="feature"><b>708+ marka</b><p>Aftermarket kataloğunda üretici, model ve K-Type araç araması.</p></article>
       <article className="feature"><b>OEM ve muadil</b><p>OEM referanslarından eşdeğer satış sonrası parça numaralarına geçiş.</p></article>
       <article className="feature"><b>Uyumluluk ve şemalar</b><p>Parça araç uygulamaları, ayrıca VAG ve Toyota/Lexus OEM şasi numarası katalogları.</p></article>
     </section>
-    <footer>Parça Atlası · Kaynak ve uyumluluk uyarılarıyla gerçek katalog verisi.</footer>
+    <footer id="kaynak-notu">Parça Atlası · Kaynak ve uyumluluk uyarılarıyla gerçek katalog verisi.</footer>
   </main>;
 }
