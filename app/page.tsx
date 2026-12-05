@@ -45,10 +45,11 @@ export default function Home() {
   const [sessionState, setSessionState] = useState<unknown>(null);
   const [tree, setTree] = useState<unknown>(null);
   const [oemResults, setOemResults] = useState<unknown>(null);
+  const [brandVinData, setBrandVinData] = useState<unknown>(null);
 
   function resetResults() {
     setError(""); setPayload(null); setVehicle(null);
-    setSessionId(""); setSessionState(null); setTree(null); setOemResults(null);
+    setSessionId(""); setSessionState(null); setTree(null); setOemResults(null); setBrandVinData(null);
   }
   async function api(url: string, method = "GET") {
     const response = await fetch(url, { method });
@@ -79,6 +80,16 @@ export default function Home() {
       }
     } catch (e) { setError(e instanceof Error ? e.message : "Beklenmeyen hata."); }
     finally { setLoading(false); }
+  }
+  async function runSpecificVin(kind: "vag-vin" | "toyota-vin") {
+    if (!vehicle) return;
+    setLoading(true); setError(""); setBrandVinData(null);
+    try {
+      const data = await api("/api/catalog?op=" + kind + "&vin=" + encodeURIComponent(vehicle.vin));
+      setBrandVinData(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Marka OEM VIN sorgusu başarısız.");
+    } finally { setLoading(false); }
   }
   async function runOem(action: "start" | "state" | "tree" | "results" | "load", extra = "") {
     setLoading(true); setError("");
@@ -175,6 +186,7 @@ export default function Home() {
       </div> : <pre className="json">{pretty(payload)}</pre>}
       <p className="hint">Katalog eşleşmesi, VIN&apos;e özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
     </section>}
+    {brandVinData && <section className="result"><h2>Markaya özel OEM VIN yanıtı</h2><pre className="json">{pretty(brandVinData)}</pre><p className="hint">Yalnızca ilgili OEM kataloğunda tanımlı marka ve araçlarda veri döner.</p></section>}
     {sessionId && <section className="result">
       <h2>VIN OEM kataloğu · Oturum {sessionId}</h2>
       <div className="actionrow">
