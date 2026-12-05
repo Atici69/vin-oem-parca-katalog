@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z, ZodError } from "zod";
-import { getCatalogProvider } from "@/lib/catalog/provider";
+import { searchCatalogs } from "@/lib/catalog/provider";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 const schema = z.object({
-  type: z.enum(["oe", "article"]),
+  type: z.enum(["oe", "article"]).default("oe"),
   query: z.string().trim().min(2, "Arama numarası en az 2 karakter olmalı.").max(64),
 });
 
@@ -14,17 +16,27 @@ export async function GET(request: NextRequest) {
       type: request.nextUrl.searchParams.get("type") ?? "oe",
       query: request.nextUrl.searchParams.get("query") ?? "",
     });
-    const provider = getCatalogProvider();
-    if (!provider) {
+    const providers = await searchCatalogs(input.type, input.query);
+    if (providers.length === 0) {
       return NextResponse.json({
         ok: false,
         code: "CATALOG_PROVIDER_NOT_CONFIGURED",
-        error: "OEM kataloğu henüz etkin değil. Lisanslı veri sağlayıcısı ve sunucu API erişimi tanımlandığında arama açılacak.",
+        error: "Henüz API anahtarı tanımlanmış bir parça kataloğu yok. plan.parts bağlantısı sunucu ortam değişkenine eklendiğinde gerçek arama açılır.",
         results: [],
+        providers: [],
       }, { status: 503 });
     }
-    const results = await provider.searchByNumber(input.type, input.query);
-    return NextResponse.json({ ok: true, results });
+
+    const results = providers.flatMap((item) => item.status === "ok" ? [item.result] : []);
+    const errors = providers.flatMap((item) => item.status === "error" ? [{ provider: item.provider, message: item.message }] : []);
+    return NextResponse.json({
+      ok: true,
+      query: input.query,
+      type: input.type,
+      results,
+      providerErrors: errors,
+      sourceNotice: "Sonuçlar sağlayıcıdan alınan ham katalog kayıtlarıdır. Araç uyumluluğu ayrıca doğrulanmalıdır.",
+    }, { status: 200 });
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json({ ok: false, error: error.issues[0]?.message ?? "Geçersiz arama." }, { status: 400 });
