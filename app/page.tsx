@@ -190,7 +190,7 @@ export default function Home() {
       </div> : <pre className="json">{pretty(payload)}</pre>}
       <p className="hint">Katalog eşleşmesi, VIN&apos;e özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
     </section>}
-    {brandVinData && <section className="result"><h2>Markaya özel OEM VIN yanıtı</h2><pre className="json">{pretty(brandVinData)}</pre><p className="hint">Yalnızca ilgili OEM kataloğunda tanımlı marka ve araçlarda veri döner.</p></section>}
+    {brandVinData !== null && <section className="result"><h2>Markaya özel OEM VIN yanıtı</h2><pre className="json">{pretty(brandVinData)}</pre><p className="hint">Yalnızca ilgili OEM kataloğunda tanımlı marka ve araçlarda veri döner.</p></section>}
     {sessionId && <section className="result">
       <h2>VIN OEM kataloğu · Oturum {sessionId}</h2>
       <div className="actionrow">
@@ -202,9 +202,9 @@ export default function Home() {
         <input name="nodeIds" placeholder="Yaprak node ID'leri (virgülle, en fazla 20)"/>
         <button className="secondary" disabled={loading}>Şema düğümlerini yükle · 20 token/düğüm</button>
       </form>
-      {sessionState && <><h3>Oturum durumu</h3><pre className="json">{pretty(sessionState)}</pre></>}
-      {tree && <><h3>Parça ağacı</h3><pre className="json">{pretty(tree)}</pre></>}
-      {oemResults && <><h3>Şema ve OEM parça sonuçları</h3><pre className="json">{pretty(oemResults)}</pre></>}
+      {sessionState !== null && <><h3>Oturum durumu</h3><pre className="json">{pretty(sessionState)}</pre></>}
+      {tree !== null && <><h3>Parça ağacı</h3><pre className="json">{pretty(tree)}</pre></>}
+      {oemResults !== null && <><h3>Şema ve OEM parça sonuçları</h3><pre className="json">{pretty(oemResults)}</pre></>}
       <p className="hint">OEM VIN katalog API&apos;si beta durumundadır. Ağaçta yaprak düğümler yüklenince şema, pozisyon ve OEM numaraları sonuçlarda görünür.</p>
     </section>}
     <section className="features">
