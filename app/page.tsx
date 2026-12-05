@@ -66,6 +66,39 @@ function nestedRows(value: unknown): AnyRecord[] {
   for (const candidate of candidates) { const rows = list(candidate); if (rows.length) return rows; }
   return [];
 }
+function exportAnalogCsv(records: AnyRecord[]) {
+  const columns = [
+    ["Üretici", "brand"],
+    ["Parça numarası", "article_nr"],
+    ["Parça adı", "part_name"],
+    ["Parça türü", "category"],
+    ["OEM referansı", "matched_oems"],
+    ["Katalog ID", "art_id"],
+  ] as const;
+  const cell = (value: unknown) => {
+    const text = Array.isArray(value) ? value.map(String).join(" | ") : String(value ?? "");
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+  const rows = [
+    columns.map(([label]) => cell(label)).join(";"),
+    ...records.map(record => columns.map(([label, key]) => {
+      if (key === "category") return cell(inferPartCategory(record));
+      if (key === "part_name") return cell(inferredPartName(record));
+      if (key === "matched_oems") return cell(record.matched_oems ?? record.matched_oem);
+      return cell(record[key]);
+    }).join(";")),
+  ];
+  const blob = new Blob(["\\uFEFF" + rows.join("\\r\\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "parca-atlasi-muadil-sonuclari.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function pretty(value: unknown) { return JSON.stringify(value, null, 2); }
 
 export default function Home() {
@@ -271,6 +304,7 @@ export default function Home() {
       {mode === "oem" && <p className="hint">{total || total === 0 ? total : "—"} katalog kaydı bildirildi.</p>}
       {mode === "analogs" && <div className="analog-toolbar">
         <div><strong>{Number.isFinite(analogTotal) ? analogTotal.toLocaleString("tr-TR") : "—"} eşleşme</strong><span> · Sayfa {analogCurrentPage} / {analogPages} · {String(analogData.per_page ?? records.length)} kayıt/sayfa</span></div>
+        <button type="button" className="secondary" disabled={visibleAnalogRecords.length === 0} onClick={() => exportAnalogCsv(visibleAnalogRecords)}>Görünen kayıtları CSV indir</button>
         <input aria-label="Bu sayfada filtrele" value={analogFilter} onChange={e=>setAnalogFilter(e.target.value)} placeholder="Marka, numara, OEM veya referans ara"/>
         <div className="analog-filter-row">
           <label htmlFor="analog-category">Parça türü</label>
