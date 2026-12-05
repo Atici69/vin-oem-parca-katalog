@@ -1,0 +1,28 @@
+# app/page.tsx içindeki sağlayıcı etiketini güncelleyip kendini siler.
+name: Sayfa sağlayıcı etiketi
+on:
+  push:
+    paths:
+      - .github/workflows/page-duzelt.yml
+permissions:
+  contents: write
+jobs:
+  uygula:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Sayfayı geri yükle ve düzenle
+        run: |
+          git checkout a0e53214195e9fc3c04205ff0b3740c7fe1326bd -- app/page.tsx
+          node scripts/page-saglayici-etiketi.mjs
+      - name: Değişikliği kaydet
+        run: |
+          git config user.name "Yakup Atıcı"
+          git config user.email "yakupatici34@gmail.com"
+          git rm .github/workflows/page-duzelt.yml scripts/page-saglayici-etiketi.mjs
+          git add app/page.tsx
+          git commit -m "Sağlayıcı etiketi katalog kaynağına göre gösteriliyor"
+          git push origin HEAD:main
