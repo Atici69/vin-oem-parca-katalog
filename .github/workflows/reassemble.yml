@@ -11,11 +11,13 @@ jobs:
       - name: Reassemble page.tsx from chunks
         run: |
           cat chunks/page.tsx.000 chunks/page.tsx.001 chunks/page.tsx.003 chunks/page.tsx.004 chunks/page.tsx.005 chunks/page.tsx.006 chunks/page.tsx.007 chunks/page.tsx.008 chunks/page.tsx.009 chunks/page.tsx.010 chunks/page.tsx.011 chunks/page.tsx.012 chunks/page.tsx.013 chunks/page.tsx.014 chunks/page.tsx.015 chunks/page.tsx.016 chunks/page.tsx.017 > app/page.tsx
+          # Remove separator line accidentally included in chunk 003
+          sed -i '/^=== chunks\/page.tsx.002 ===$/d' app/page.tsx
           wc -c app/page.tsx
       - name: Commit and push
         run: |
           git config user.name "GitHub Actions"
           git config user.email "actions@github.com"
           git add app/page.tsx
-          git commit -m "feat: reassemble app/page.tsx from chunks"
+          git commit -m "feat: reassemble app/page.tsx from chunks (cleaned)"
           git push
