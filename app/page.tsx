@@ -24,9 +24,11 @@ function obj(value: unknown): AnyRecord { return value && typeof value === "obje
 function list(value: unknown): AnyRecord[] { return Array.isArray(value) ? value.map(obj) : []; }
 function nestedRows(value: unknown): AnyRecord[] {
   const root = obj(value); const data = obj(root.data);
-  for (const candidate of [data.results, data.crosses, data.vehicles, data.items, root.results, root.crosses, root.vehicles]) {
-    const rows = list(candidate); if (rows.length) return rows;
-  }
+  const providerRows = list(root.results);
+  const providerData = providerRows.map(item => obj(obj(item).data));
+  const candidates = [data.results, data.crosses, data.vehicles, data.items, root.crosses, root.vehicles,
+    ...providerData.flatMap(item => [obj(item.data).results, obj(item.data).crosses, item.results, item.crosses])];
+  for (const candidate of candidates) { const rows = list(candidate); if (rows.length) return rows; }
   return [];
 }
 function pretty(value: unknown) { return JSON.stringify(value, null, 2); }
@@ -48,9 +50,12 @@ export default function Home() {
   const [brandVinData, setBrandVinData] = useState<unknown>(null);
   const [analogPage, setAnalogPage] = useState(1);
   const [analogFilter, setAnalogFilter] = useState("");
+  const [fitmentPayload, setFitmentPayload] = useState<unknown>(null);
+  const [fitmentArticle, setFitmentArticle] = useState<AnyRecord | null>(null);
+  const [fitmentLoadingId, setFitmentLoadingId] = useState<number | null>(null);
 
   function resetResults() {
-    setError(""); setPayload(null); setVehicle(null);
+    setError(""); setPayload(null); setVehicle(null); setFitmentPayload(null); setFitmentArticle(null);
     setSessionId(""); setSessionState(null); setTree(null); setOemResults(null); setBrandVinData(null);
   }
   async function api(url: string, method = "GET") {
@@ -84,6 +89,18 @@ export default function Home() {
       }
     } catch (e) { setError(e instanceof Error ? e.message : "Beklenmeyen hata."); }
     finally { setLoading(false); }
+  }
+  async function loadFitment(record: AnyRecord) {
+    const artId = Number(record.art_id);
+    if (!Number.isInteger(artId) || artId <= 0 || loading) return;
+    setFitmentLoadingId(artId); setError(""); setFitmentPayload(null); setFitmentArticle(record);
+    try {
+      const data = await api("/api/catalog?op=fitment&art_id=" + artId);
+      setFitmentPayload(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Uyumluluk kayıtları yüklenemedi.");
+      setFitmentArticle(null);
+    } finally { setFitmentLoadingId(null); }
   }
   async function loadAnalogPage(nextPage: number) {
     if (!query.trim() || !brand.trim() || loading) return;
@@ -211,6 +228,7 @@ export default function Home() {
             {record.sup_id != null && <div className="analog-meta"><span>Sağlayıcı ID</span><b>{String(record.sup_id)}</b></div>}
             {articleUrl && <a href={articleUrl} target="_blank" rel="noreferrer">Katalog kaydını aç ↗</a>}
             {imageUrl && <a href={imageUrl} target="_blank" rel="noreferrer">Parça görselini aç ↗</a>}
+            {Number(record.art_id) > 0 && <button type="button" className="secondary fitment-action" disabled={fitmentLoadingId === Number(record.art_id)} onClick={()=>void loadFitment(record)}>{fitmentLoadingId === Number(record.art_id) ? "Uyumluluk yükleniyor..." : "Uyumlu araçları göster · 2 token"}</button>}
             {(!record.part_name || (String(record.part_name).toLowerCase().includes("dot 4") && String(record.article_nr).toUpperCase().includes("DP"))) && <div className="notice compact">Ürün tipi / referans doğrulanmalı.</div>}
           </article>;
         })}
@@ -221,6 +239,19 @@ export default function Home() {
         <button type="button" className="secondary" disabled={loading || analogCurrentPage >= analogPages} onClick={()=>loadAnalogPage(analogCurrentPage+1)}>Sonraki →</button>
       </div>}
       <p className="hint">Katalog eşleşmesi, VIN&apos;e özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
+    </section>}
+    {fitmentPayload !== null && <section className="result fitment-result">
+      <h2>Parça uyumluluğu · {String(fitmentArticle?.brand ?? "")} {String(fitmentArticle?.article_nr ?? "")}</h2>
+      <p className="hint">Sağlayıcı: plan.parts · 2 token · Katalog araç uygulamaları</p>
+      {(() => { const rows = nestedRows(fitmentPayload); return rows.length ? <div className="grid">{rows.map((row,index)=><article className="field" key={String(row.ktype ?? index)}>
+        <div className="analog-card-top"><small>{String(row.brand ?? "Araç")}</small>{row.fitting_position && <span className="match-tag">{String(row.fitting_position)}</span>}</div>
+        <strong>{[row.model_series,row.modification].filter(Boolean).join(" · ") || "Araç kaydı"}</strong>
+        <div className="analog-meta"><span>Üretim aralığı</span><b>{[row.year_from,row.year_to].filter(Boolean).join(" – ") || "Belirtilmemiş"}</b></div>
+        <div className="analog-meta"><span>Motor gücü</span><b>{row.power_kw != null ? String(row.power_kw) + " kW" : "—"} {row.power_ps != null ? "/ " + String(row.power_ps) + " PS" : ""}</b></div>
+        <div className="analog-meta"><span>K-Type</span><b>{String(row.ktype ?? "—")}</b></div>
+        {Array.isArray(row.vehicle_criteria) && row.vehicle_criteria.length > 0 && <div className="analog-meta"><span>Uyumluluk kriterleri</span><b>{row.vehicle_criteria.map(item=>{const c=obj(item);return String(c.criteria_name ?? "Kriter") + ": " + String(c.value ?? "—");}).join(" · ")}</b></div>}
+      </article>)}</div> : <div className="empty-state">Bu parça için uyumluluk aracı bulunamadı veya sağlayıcı kayıt döndürmedi.</div>; })()}
+      <p className="hint">Bu liste katalog uygulamasıdır; aracın VIN/şasi, motor kodu, fren sistemi ve üretim donanımıyla son kontrol yapılmalıdır.</p>
     </section>}
     {brandVinData !== null && <section className="result"><h2>Markaya özel OEM VIN yanıtı</h2><pre className="json">{pretty(brandVinData)}</pre><p className="hint">Yalnızca ilgili OEM kataloğunda tanımlı marka ve araçlarda veri döner.</p></section>}
     {sessionId && <section className="result">
