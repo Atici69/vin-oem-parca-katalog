@@ -407,7 +407,22 @@ export default function Home() {
           <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("toyota-vin")}>Toyota / Lexus şasi numarası kataloğu · 50 token</button>
         </div>
         <div className="hint">OEM şasi numarası kataloğu beta özelliğidir; ilk başarılı oturum 200 token, düğüm yükleme 20 token / düğüm olabilir. Başlatma işlemi manuel yapılır.</div>
-      </> : <div className="notice">Yalnızca üretici kodu tanındı. Model ve motor doğrulanmadan ücretli OEM sorguları açılmadı; böylece eksik araç bilgisiyle token harcanmaz.</div>}
+      </> : <div className="notice">
+        Yalnızca üretici kodu tanındı. Model ve motor doğrulanmadan ücretli OEM sorguları açılmadı; böylece eksik araç bilgisiyle token harcanmaz.
+        {vehicle.make && <div className="actionrow">
+          <button className="secondary" type="button" onClick={() => {
+            setMode("vehicles");
+            setBrand(vehicle.make ?? "");
+            setModel("");
+            setYear("");
+            setQuery("");
+            resetResults();
+            document.getElementById("arama-paneli")?.scrollIntoView({ behavior: "smooth" });
+          }}>
+            {vehicle.make} araç kataloğunda model seç
+          </button>
+        </div>}
+      </div>}
     </section>}
     {payload !== null && <section className="result">
       <h2>{mode === "oem" ? "OEM katalog sonuçları" : mode === "analogs" ? "Muadil / eşdeğer parçalar" : mode === "vehicles" ? "Araç K-Type sonuçları" : mode === "fitment" ? "Araç uyumluluk kayıtları" : "Üretici markaları"}</h2>
