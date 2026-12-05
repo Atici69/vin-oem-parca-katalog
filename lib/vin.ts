@@ -1,10 +1,19 @@
 import { z } from "zod";
 
-export const vinSchema = z
-  .string()
-  .trim()
-  .toUpperCase()
-  .regex(/^[A-HJ-NPR-Z0-9]{17}$/, "VIN 17 karakter olmalı; I, O ve Q harfleri kullanılamaz.");
+export const vinSchema = z.string().trim().toUpperCase().superRefine((value, ctx) => {
+  if (value.length !== 17) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: value.length === 19
+        ? "19 karakter girdiniz. Standart şasi numarası 17 karakterdir; ruhsattaki ek iki karakteri araç üzerindeki şasi damgasıyla karşılaştırıp doğru 17 karakteri girin."
+        : "Şasi numarası 17 karakter olmalı; I, O ve Q harfleri kullanılamaz.",
+    });
+    return;
+  }
+  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(value)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Şasi numarasında I, O ve Q harfleri kullanılamaz." });
+  }
+});
 
 const nhtsaResponseSchema = z.object({
   Results: z.array(z.record(z.string(), z.unknown())).min(1),
@@ -23,7 +32,7 @@ export type VehicleDecode = {
   driveType: string | null;
   manufacturer: string | null;
   country: string | null;
-  source: "NHTSA vPIC";
+  source: "NHTSA vPIC" | "Üretici kodu (WMI)";
   warnings: string[];
 };
 
@@ -36,6 +45,32 @@ function valueOf(row: Record<string, unknown>, key: string): string | null {
 
 export async function decodeVin(input: string): Promise<VehicleDecode> {
   const vin = vinSchema.parse(input);
+
+  // VF7, Avrupa pazarı Citroën WMI kodudur. NHTSA vPIC ABD pazarı
+  // kurallarını uyguladığı için check-digit/model-year uyarıları üretir;
+  // bu araçlarda bu sonuçları araç kimliği gibi sunmayız.
+  if (vin.startsWith("VF7")) {
+    return {
+      vin,
+      make: "Citroën",
+      model: null,
+      modelYear: null,
+      trim: null,
+      bodyClass: null,
+      engine: null,
+      fuelType: null,
+      transmission: null,
+      driveType: null,
+      manufacturer: "Automobiles Citroën",
+      country: "Fransa",
+      source: "Üretici kodu (WMI)",
+      warnings: [
+        "Citroën üretici kodu (VF7) tanındı. NHTSA vPIC Avrupa araçlarını güvenilir biçimde çözümleyemediğinden bu araç için kullanılmadı.",
+        "Model, motor, donanım ve üretim yılı henüz doğrulanmadı. Kesin parça uyumluluğu için üreticiye ait şasi/OEM kataloğu veya araç üzerindeki kimlik bilgileri gerekir.",
+      ],
+    };
+  }
+
   const url = `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/${encodeURIComponent(vin)}?format=json`;
   const response = await fetch(url, {
     headers: { Accept: "application/json" },
