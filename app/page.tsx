@@ -25,6 +25,9 @@ function obj(value: unknown): AnyRecord { return value && typeof value === "obje
 function list(value: unknown): AnyRecord[] { return Array.isArray(value) ? value.map(obj) : []; }
 function priceForRecord(priceIndex: PriceIndex, record: AnyRecord): PriceRecord | null {
   const oems = Array.isArray(record.matched_oems) ? record.matched_oems : record.matched_oem != null ? [record.matched_oem] : [];
+  // OEM aramalarinda kaydin kendi OEM referansi (display_nr) matched_oems alaninda gelmez;
+  // fiyat listesiyle eslesebilmesi icin onu da referans listesine ekliyoruz.
+  if (record.display_nr != null) oems.push(record.display_nr);
   return findPrice(priceIndex, { articleNr: record.article_nr, brand: record.brand, oems });
 }
 function normalizePartText(value: unknown): string {
