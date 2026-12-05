@@ -30,3 +30,7 @@
 .analog-filter-row select{min-width:190px;border:1px solid #d6deed;border-radius:10px;background:#fff;padding:10px 12px;color:#24324b;font:inherit;font-size:13px}
 .hint-inline{font-size:12px;color:#68758b}
 @media(max-width:640px){.analog-filter-row{align-items:stretch}.analog-filter-row select{width:100%}.hint-inline{width:100%}}
+
+
+.article-detail-image{display:block;max-width:220px;max-height:180px;object-fit:contain;margin:12px 0;border:1px solid #e4eaf3;border-radius:12px;background:#fff;padding:8px}
+.article-detail-image+h3{margin-top:10px}
