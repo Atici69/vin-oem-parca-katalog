@@ -1,5 +1,5 @@
 name: Reassemble page.tsx
-"on":
+on:
   workflow_dispatch:
 jobs:
   reassemble:
