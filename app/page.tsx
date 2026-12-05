@@ -244,7 +244,7 @@ export default function Home() {
       <h2>Parça uyumluluğu · {String(fitmentArticle?.brand ?? "")} {String(fitmentArticle?.article_nr ?? "")}</h2>
       <p className="hint">Sağlayıcı: plan.parts · 2 token · Katalog araç uygulamaları</p>
       {(() => { const rows = nestedRows(fitmentPayload); return rows.length ? <div className="grid">{rows.map((row,index)=><article className="field" key={String(row.ktype ?? index)}>
-        <div className="analog-card-top"><small>{String(row.brand ?? "Araç")}</small>{row.fitting_position && <span className="match-tag">{String(row.fitting_position)}</span>}</div>
+        <div className="analog-card-top"><small>{String(row.brand ?? "Araç")}</small>{Boolean(row.fitting_position) && <span className="match-tag">{String(row.fitting_position)}</span>}</div>
         <strong>{[row.model_series,row.modification].filter(Boolean).join(" · ") || "Araç kaydı"}</strong>
         <div className="analog-meta"><span>Üretim aralığı</span><b>{[row.year_from,row.year_to].filter(Boolean).join(" – ") || "Belirtilmemiş"}</b></div>
         <div className="analog-meta"><span>Motor gücü</span><b>{row.power_kw != null ? String(row.power_kw) + " kW" : "—"} {row.power_ps != null ? "/ " + String(row.power_ps) + " PS" : ""}</b></div>
