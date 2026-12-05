@@ -353,7 +353,7 @@ export default function Home() {
         {mode === "vehicles" && <div className="searchrow extra"><input value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Marka (örn. VW, BMW, TOYOTA)"/><input value={model} onChange={e=>setModel(e.target.value)} placeholder="Model (örn. Golf, Corolla)"/><input value={year} onChange={e=>setYear(e.target.value)} placeholder="Yıl" inputMode="numeric"/></div>}
         {mode === "analogs" && <div className="searchrow extra"><input value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Araç markası veya parça üreticisi (örn. HYUNDAI, BOSCH)"/></div>}
         {mode !== "brands" && <div className="searchrow">
-          <input value={query} onChange={e=>setQuery(e.target.value.toUpperCase())} placeholder={mainPlaceholder} maxLength={mode === "vin" ? 17 : 64} aria-label="Arama değeri"/>
+          <input value={query} onChange={e=>setQuery(e.target.value.toUpperCase())} placeholder={mainPlaceholder} maxLength={mode === "vin" ? 19 : 64} aria-label="Arama değeri"/>
           <button className="primary" disabled={loading || (mode !== "vehicles" && !query.trim()) || (mode === "vehicles" && !brand.trim() && !model.trim() && !year.trim()) || (mode === "analogs" && !brand.trim())}>{loading ? "Sorgulanıyor..." : "Sorgula"}</button>
         </div>}
         {mode === "brands" && <button className="primary" disabled={loading} type="submit">{loading ? "Yükleniyor..." : "708+ marka kataloğunu getir"}</button>}
@@ -369,16 +369,18 @@ export default function Home() {
     </section>
     {error && <section className="result"><div className="error">{error}</div></section>}
     {vehicle && <section className="result">
-      <h2>{[vehicle.modelYear, vehicle.make, vehicle.model].filter(Boolean).join(" ") || "Araç bilgisi çözümlendi"}</h2>
+      <h2>{[vehicle.modelYear, vehicle.make, vehicle.model].filter(Boolean).join(" ") || (vehicle.make ? "Üretici kodu tanındı" : "Araç bilgisi çözümlendi")}</h2>
       <div className="grid">{vehicleFields.map(([label,key])=><div className="field" key={key}><small>{label}</small><strong>{String(vehicle[key] || "Veri yok")}</strong></div>)}</div>
       {vehicle.warnings?.map((warning,i)=><div className="notice" key={i}>{warning}</div>)}
       <p className="hint">Kaynak: {vehicle.source}. Bu şasi numarası çözümü tek başına parça uyumluluğu kanıtı değildir.</p>
-      <div className="actionrow">
-        <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("start")}>OEM şasi numarası parça ağacını aç · 200 token</button>
-        <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("vag-vin")}>VAG şasi numarası kataloğu · 50 token</button>
-        <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("toyota-vin")}>Toyota / Lexus şasi numarası kataloğu · 50 token</button>
-      </div>
-      <div className="hint">OEM şasi numarası kataloğu beta özelliğidir; ilk başarılı oturum 200 token, düğüm yükleme 20 token / düğüm olabilir. Başlatma işlemi manuel yapılır.</div>
+      {vehicle.make && vehicle.model ? <>
+        <div className="actionrow">
+          <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("start")}>OEM şasi numarası parça ağacını aç · 200 token</button>
+          <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("vag-vin")}>VAG şasi numarası kataloğu · 50 token</button>
+          <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("toyota-vin")}>Toyota / Lexus şasi numarası kataloğu · 50 token</button>
+        </div>
+        <div className="hint">OEM şasi numarası kataloğu beta özelliğidir; ilk başarılı oturum 200 token, düğüm yükleme 20 token / düğüm olabilir. Başlatma işlemi manuel yapılır.</div>
+      </> : <div className="notice">Yalnızca üretici kodu tanındı. Model ve motor doğrulanmadan ücretli OEM sorguları açılmadı; böylece eksik araç bilgisiyle token harcanmaz.</div>}
     </section>}
     {payload !== null && <section className="result">
       <h2>{mode === "oem" ? "OEM katalog sonuçları" : mode === "analogs" ? "Muadil / eşdeğer parçalar" : mode === "vehicles" ? "Araç K-Type sonuçları" : mode === "fitment" ? "Araç uyumluluk kayıtları" : "Üretici markaları"}</h2>
