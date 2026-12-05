@@ -1,7 +1,3 @@
-// emshcloud Katalog API istemcisi.
-// Parça verisi emshcloud'dan gelir; fiyat ve stok bilgisi ayrı olarak fiyatlar.csv
-// listesinden eşleştirilir (bkz. lib/pricing.ts).
-
 import type { CatalogSearchType } from "./types";
 
 const DEFAULT_BASE_URL = "https://katalog.emshcloud.com";
@@ -248,7 +244,7 @@ export async function getVehicleModels(brandId: number, seri?: string): Promise<
 
 /** Markanın seri özet listesi (emshcloud). */
 export async function getVehicleSeries(brandId: number): Promise<{ series: unknown[]; cost: number | null; remaining: number | null }> {
-  const payload = await request<unknown[]>("/v1/arac-seri", { marka: String(brandId)) });
+  const payload = await request<unknown[]>("/v1/arac-seri", { marka: String(brandId) });
   return {
     series: asArray<unknown>(payload.sonuc),
     cost: payload.meta?.maliyet ?? null,
