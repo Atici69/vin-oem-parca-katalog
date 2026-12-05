@@ -9,6 +9,24 @@ type Vehicle = {
   country: string | null; source: string; warnings: string[];
 };
 
+type CatalogRecord = {
+  art_id?: number;
+  article_nr?: string;
+  article_url?: string;
+  brand?: string;
+  display_nr?: string;
+  img_url?: string | null;
+  match_type?: string;
+  part_name?: string | null;
+  sup_brand?: string;
+};
+
+type CatalogProviderResult = {
+  provider: string;
+  count: number;
+  data?: { data?: { results?: CatalogRecord[]; count?: number } };
+};
+
 const fields: Array<[string, keyof Vehicle]> = [
   ["Marka", "make"], ["Model", "model"], ["Model yılı", "modelYear"],
   ["Donanım", "trim"], ["Kasa tipi", "bodyClass"], ["Motor", "engine"],
@@ -20,12 +38,14 @@ export default function Home() {
   const [mode, setMode] = useState<"vin" | "oem">("vin");
   const [query, setQuery] = useState("");
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [catalogResults, setCatalogResults] = useState<CatalogRecord[]>([]);
+  const [catalogSummary, setCatalogSummary] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setError(""); setVehicle(null);
+    setError(""); setVehicle(null); setCatalogResults([]); setCatalogSummary("");
     setLoading(true);
     try {
       const endpoint = mode === "vin"
@@ -34,11 +54,19 @@ export default function Home() {
       const response = await fetch(endpoint);
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error(data.error ?? "Sorgu başarısız.");
-      if (mode === "vin") setVehicle(data.vehicle);
-      else {
-        const total = (data.results ?? []).reduce((sum: number, item: { count?: number }) => sum + (item.count ?? 0), 0);
-        const sources = (data.results ?? []).map((item: { provider: string; count: number }) => `${item.provider}: ${item.count} kayıt`).join(" · ");
-        setError(total > 0 ? `${total} katalog kaydı bulundu. ${sources}` : (data.providerErrors?.length ? data.providerErrors.map((item: { provider: string; message: string }) => `${item.provider}: ${item.message}`).join(" · ") : "Bu numara için katalog sonucu bulunamadı."));
+      if (mode === "vin") {
+        setVehicle(data.vehicle);
+      } else {
+        const providers = (data.results ?? []) as CatalogProviderResult[];
+        const records = providers.flatMap((item) => item.data?.data?.results ?? []);
+        const total = providers.reduce((sum, item) => sum + (item.count ?? 0), 0);
+        setCatalogResults(records);
+        setCatalogSummary(total > 0
+          ? `${total} katalog kaydı bildirildi. Görüntülenen kayıt: ${records.length}.`
+          : "Bu numara için katalog sonucu bulunamadı.");
+        if (data.providerErrors?.length) {
+          setError(data.providerErrors.map((item: { provider: string; message: string }) => `${item.provider}: ${item.message}`).join(" · "));
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Bir hata oluştu.");
@@ -48,7 +76,7 @@ export default function Home() {
   return <main className="shell">
     <header className="topbar">
       <div className="brand"><span className="brandmark">PA</span> PARÇA ATLASI</div>
-      <span className="pill">Geliştirme sürümü · VIN veri bağlantısı aktif</span>
+      <span className="pill">Geliştirme sürümü · VIN ve katalog bağlantısı aktif</span>
     </header>
     <section className="hero">
       <div className="eyebrow">Akıllı otomotiv parça araştırması</div>
@@ -57,8 +85,8 @@ export default function Home() {
     </section>
     <section className="panel">
       <div className="tabs">
-        <button className={`tab ${mode === "vin" ? "active" : ""}`} onClick={() => {setMode("vin");setError("");}}>VIN ile araç bul</button>
-        <button className={`tab ${mode === "oem" ? "active" : ""}`} onClick={() => {setMode("oem");setError("");}}>OEM numarası ile parça bul</button>
+        <button className={`tab ${mode === "vin" ? "active" : ""}`} onClick={() => {setMode("vin");setError("");setCatalogResults([]);setCatalogSummary("");}}>VIN ile araç bul</button>
+        <button className={`tab ${mode === "oem" ? "active" : ""}`} onClick={() => {setMode("oem");setError("");setVehicle(null);}}>OEM numarası ile parça bul</button>
       </div>
       <form onSubmit={submit}>
         <div className="searchrow">
@@ -67,10 +95,26 @@ export default function Home() {
             maxLength={mode === "vin" ? 17 : 40} aria-label="Arama değeri" />
           <button className="primary" disabled={loading || !query.trim()}>{loading ? "Sorgulanıyor..." : "Sorgula"}</button>
         </div>
-        <p className="hint">{mode === "vin" ? "Örnek VIN: 1HGCM82633A004352 · I, O ve Q harfleri VIN içinde kullanılmaz." : "OEM araması plan.parts bağlantısı etkinleştirildiğinde gerçek katalog verisi döndürür."}</p>
+        <p className="hint">{mode === "vin" ? "Örnek VIN: 1HGCM82633A004352 · I, O ve Q harfleri VIN içinde kullanılmaz." : "Arama, bağlı katalog sağlayıcısının gerçek kayıtlarını getirir."}</p>
       </form>
     </section>
     {error && <div className="result"><div className="error">{error}</div></div>}
+    {catalogSummary && <section className="result">
+      <h2>OEM arama sonuçları</h2>
+      <p className="hint">{catalogSummary}</p>
+      {catalogResults.length > 0 && <div className="grid">
+        {catalogResults.map((record, index) => <article className="field" key={record.art_id ?? `${record.article_nr ?? "record"}-${index}`}>
+          <small>{record.match_type ?? "Katalog eşleşmesi"}</small>
+          <strong>{record.article_nr ?? "Parça numarası yok"}</strong>
+          <div>OEM / referans: {record.display_nr ?? "Belirtilmemiş"}</div>
+          <div>Marka: {record.brand ?? "Belirtilmemiş"}</div>
+          <div>Üretici / tedarikçi: {record.sup_brand ?? "Belirtilmemiş"}</div>
+          {record.part_name && <div>{record.part_name}</div>}
+          {record.article_url && <a href={record.article_url} target="_blank" rel="noreferrer">Katalog kaydını aç</a>}
+        </article>)}
+      </div>}
+      <p className="hint">Kaynak: plan.parts. Bu eşleşmeler tek başına belirli bir araca uyumluluğu kanıtlamaz; araç uyumluluğu ayrıca doğrulanmalıdır.</p>
+    </section>}
     {vehicle && <section className="result">
       <h2>{[vehicle.modelYear, vehicle.make, vehicle.model].filter(Boolean).join(" ") || "Araç bilgisi kısmen çözümlendi"}</h2>
       <div className="grid">{fields.map(([label,key]) => <div className="field" key={key}><small>{label}</small><strong>{String(vehicle[key] || "Veri yok")}</strong></div>)}</div>
@@ -79,7 +123,7 @@ export default function Home() {
     </section>}
     <section className="features">
       <article className="feature"><b>VIN çözümleme</b><p>İlk aşamada NHTSA vPIC üzerinden gerçek VIN sorgusu. Pazar ve marka kapsamı sağlayıcıya göre değişebilir.</p></article>
-      <article className="feature"><b>OEM ve muadil arama</b><p>Lisanslı katalog bağlantısı sonrası doğrulanmış OEM numaraları ve üretici muadilleri.</p></article>
+      <article className="feature"><b>OEM ve muadil arama</b><p>Bağlı katalog sağlayıcısından gerçek OEM / üretici parça numarası kayıtları.</p></article>
       <article className="feature"><b>Araç uyumu ve şemalar</b><p>Şasi, motor ve üretim aralığına göre uyumluluk; lisanslı patlatılmış parça çizimleri.</p></article>
     </section>
     <footer>Parça Atlası · Katalog verileri yalnızca doğrulanmış kaynaklardan sunulur.</footer>
