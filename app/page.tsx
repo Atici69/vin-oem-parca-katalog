@@ -284,7 +284,7 @@ export default function Home() {
     <header className="topbar">
       <a className="brand" href="#" aria-label="Parça Atlası ana sayfa"><span className="brandmark"><span>PA</span><i/></span><span>PARÇA <b>ATLASI</b><small>OTOMOTİV PARÇA ARAŞTIRMA</small></span></a>
       <nav className="topnav" aria-label="Ana menü">
-        <a href="#arama-paneli">Parça arama</a><a href="#ozellikler">Katalog kapsamı</a><a href="#kaynak-notu">Veri yaklaşımı</a>
+        <a href="#arama-paneli">Parça arama</a><a href="#ozellikler">Katalog kapsamı</a><a href="#kaynak-notu">Veri yaklaşımı</a><a href="/siparis-takibi">Sipariş takibi</a>
       </nav>
       <a className="top-cta" href="#arama-paneli" onClick={()=>setMode("vin")}>Şasi numarasıyla bul <span>↗</span></a>
     </header>
