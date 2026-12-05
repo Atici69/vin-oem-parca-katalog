@@ -49,6 +49,17 @@ function inferredPartName(record: AnyRecord): string {
   const known = knownOemPart(record);
   return known ? known.name + " muadili (OEM referansından)" : "Ürün adı katalogda belirtilmemiş";
 }
+function partNameSource(record: AnyRecord): string {
+  if (String(record.part_name ?? "").trim()) return "Sağlayıcı katalog adı";
+  if (knownOemPart(record)) return "OEM referansından tahmin";
+  return "Ad bilgisi yok";
+}
+function partCategorySource(record: AnyRecord): string {
+  const text = [record.part_name, record.description, record.category, record.part_type].filter(Boolean).join(" ").trim();
+  if (text) return "Açıklama / katalog alanından sınıflandırıldı";
+  if (knownOemPart(record)) return "OEM referansından tahmin";
+  return "Tür doğrulanamadı";
+}
 function nestedRows(value: unknown): AnyRecord[] {
   const root = obj(value);
   const data = obj(root.data);
@@ -72,6 +83,8 @@ function exportAnalogCsv(records: AnyRecord[]) {
     ["Parça numarası", "article_nr"],
     ["Parça adı", "part_name"],
     ["Parça türü", "category"],
+    ["Ad kaynağı", "name_source"],
+    ["Tür sınıflandırma kaynağı", "category_source"],
     ["OEM referansı", "matched_oems"],
     ["Katalog ID", "art_id"],
   ] as const;
@@ -84,6 +97,8 @@ function exportAnalogCsv(records: AnyRecord[]) {
     ...records.map(record => columns.map(([label, key]) => {
       if (key === "category") return cell(inferPartCategory(record));
       if (key === "part_name") return cell(inferredPartName(record));
+      if (key === "name_source") return cell(partNameSource(record));
+      if (key === "category_source") return cell(partCategorySource(record));
       if (key === "matched_oems") return cell(record.matched_oems ?? record.matched_oem);
       return cell(record[key]);
     }).join(";")),
@@ -336,6 +351,10 @@ export default function Home() {
             <div className="analog-card-top"><small>{String(record.brand ?? "Üretici")}</small><span className="match-tag">{partCategory === "Belirsiz" ? "Türü belirsiz" : partCategory}</span></div>
             <strong className="analog-number">{String(record.article_nr ?? "Parça numarası yok")}</strong>
             <div className="analog-name">{inferredPartName(record)}</div>
+            <div className="provenance-row">
+              <span className={partNameSource(record) === "Sağlayıcı katalog adı" ? "provenance provider" : "provenance inferred"}>{partNameSource(record)}</span>
+              <span className="provenance">{partCategorySource(record)}</span>
+            </div>
             {matched.length > 0 && <div className="analog-meta"><span>Referans OEM</span><b>{matched.join(", ")}</b></div>}
             {record.sup_id != null && <div className="analog-meta"><span>Sağlayıcı ID</span><b>{String(record.sup_id)}</b></div>}
             {Number(record.art_id) > 0 && <button type="button" className="secondary fitment-action" disabled={articleDetailLoadingId === Number(record.art_id)} onClick={()=>void loadArticleDetail(record)}>{articleDetailLoadingId === Number(record.art_id) ? "Detaylar yükleniyor..." : "Ürün detayları ve teknik özellikler · 2 token"}</button>}
