@@ -416,7 +416,7 @@ export default function Home() {
     <section className="features">
       <article className="feature"><b>708+ marka</b><p>Aftermarket kataloğunda üretici, model ve K-Type araç araması.</p></article>
       <article className="feature"><b>OEM ve muadil</b><p>OEM referanslarından eşdeğer satış sonrası parça numaralarına geçiş.</p></article>
-      <article className="feature"><b>Uyumluluk ve şemalar</b><p>Parça araç uygulamaları, ayrıca VAG ve Toyota/Lexus OEM VIN katalogları.</p></article>
+      <article className="feature"><b>Uyumluluk ve şemalar</b><p>Parça araç uygulamaları, ayrıca VAG ve Toyota/Lexus OEM şasi numarası katalogları.</p></article>
     </section>
     <footer>Parça Atlası · Kaynak ve uyumluluk uyarılarıyla gerçek katalog verisi.</footer>
   </main>;
