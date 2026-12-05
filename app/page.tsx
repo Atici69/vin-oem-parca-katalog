@@ -423,7 +423,7 @@ export default function Home() {
         </div>}
         <p className="hint">
           {mode === "vin" ? "Şasi numarası çözümleme şu anda NHTSA vPIC kullanır. Pazar kapsamı üreticiye göre değişebilir." :
-           mode === "oem" ? "OEM araması plan.parts Aftermarket kataloğunda gerçek kayıt arar." :
+           mode === "oem" ? "OEM araması bağlı katalog sağlayıcısında gerçek kayıt arar." :
            mode === "analogs" ? "OEM numarası için araç markası; aftermarket numarası için parça üreticisi girin. Başarılı istek 2 token." :
            mode === "vehicles" ? "708+ üretici kataloğunda marka, model ve üretim yılıyla K-Type araç kaydı arayın. Başarılı istek 1 token." :
            mode === "fitment" ? "Arama sonucundaki art_id ile parçanın katalogdaki araç uygulamalarını sorgulayın. Başarılı istek 2 token." :
@@ -463,7 +463,7 @@ export default function Home() {
     </section>}
     {payload !== null && <section className="result">
       <h2>{mode === "oem" ? "OEM katalog sonuçları" : mode === "analogs" ? "Muadil / eşdeğer parçalar" : mode === "vehicles" ? "Araç K-Type sonuçları" : mode === "fitment" ? "Araç uyumluluk kayıtları" : "Üretici markaları"}</h2>
-      <p className="hint">Sağlayıcı: plan.parts · {String(meta.estimatedCost ?? "Token maliyeti sağlayıcıya bağlı")}</p>
+      <p className="hint">Sağlayıcı: {String(meta.provider ?? "plan.parts")} · {String(meta.estimatedCost ?? "Token maliyeti sağlayıcıya bağlı")}</p>
       {mode === "oem" && <p className="hint">{total || total === 0 ? total : "—"} katalog kaydı bildirildi.</p>}
       <p className="hint">{priceState === "ready"
         ? `Fiyat ve stok bilgisi fiyatlar.csv listesinden eşleştirilir (${priceIndex.size} kayıt). Listede olmayan parçalarda "Fiyat için sor" yazar.`
