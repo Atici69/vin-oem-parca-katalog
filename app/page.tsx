@@ -173,19 +173,19 @@ export default function Home() {
         {records.map((record,index)=><article className="field" key={String(record.art_id ?? record.ktype ?? record.article_nr ?? record.brand ?? index)}>
           <small>{String(record.match_type ?? record.match ?? record.modification ?? record.category ?? "Katalog kaydı")}</small>
           <strong>{String(record.article_nr ?? record.article ?? record.brand ?? record.model_series ?? record.name ?? record.ktype ?? "Kayıt")}</strong>
-          {record.part_name && <div>{String(record.part_name)}</div>}
-          {record.display_nr && <div>OEM / referans: {String(record.display_nr)}</div>}
-          {record.brand && <div>Marka: {String(record.brand)}</div>}
-          {record.sup_brand && <div>Üretici: {String(record.sup_brand)}</div>}
-          {record.model_series && <div>Model: {String(record.model_series)}</div>}
-          {record.modification && <div>Versiyon: {String(record.modification)}</div>}
-          {(record.year_from || record.year_to) && <div>Yıl: {String(record.year_from ?? "?")} – {String(record.year_to ?? "?")}</div>}
-          {record.power_ps && <div>Güç: {String(record.power_ps)} PS</div>}
-          {record.fitting_position && <div>Konum: {String(record.fitting_position)}</div>}
-          {record.art_id && <div>art_id: {String(record.art_id)}</div>}
-          {record.ktype && <div>K-Type: {String(record.ktype)}</div>}
-          {record.article_url && <a href={String(record.article_url).startsWith("http") ? String(record.article_url) : `https://cdn.plan.parts${String(record.article_url)}`} target="_blank" rel="noreferrer">Katalog kaydını aç</a>}
-          {record.img_url && <a href={String(record.img_url)} target="_blank" rel="noreferrer">Parça görselini aç</a>}
+          {record.part_name != null && <div>{String(record.part_name)}</div>}
+          {record.display_nr != null && <div>OEM / referans: {String(record.display_nr)}</div>}
+          {record.brand != null && <div>Marka: {String(record.brand)}</div>}
+          {record.sup_brand != null && <div>Üretici: {String(record.sup_brand)}</div>}
+          {record.model_series != null && <div>Model: {String(record.model_series)}</div>}
+          {record.modification != null && <div>Versiyon: {String(record.modification)}</div>}
+          {(record.year_from != null || record.year_to != null) && <div>Yıl: {String(record.year_from ?? "?")} – {String(record.year_to ?? "?")}</div>}
+          {record.power_ps != null && <div>Güç: {String(record.power_ps)} PS</div>}
+          {record.fitting_position != null && <div>Konum: {String(record.fitting_position)}</div>}
+          {record.art_id != null && <div>art_id: {String(record.art_id)}</div>}
+          {record.ktype != null && <div>K-Type: {String(record.ktype)}</div>}
+          {record.article_url != null && <a href={String(record.article_url).startsWith("http") ? String(record.article_url) : `https://cdn.plan.parts${String(record.article_url)}`} target="_blank" rel="noreferrer">Katalog kaydını aç</a>}
+          {record.img_url != null && <a href={String(record.img_url)} target="_blank" rel="noreferrer">Parça görselini aç</a>}
         </article>)}
       </div> : <pre className="json">{pretty(payload)}</pre>}
       <p className="hint">Katalog eşleşmesi, VIN&apos;e özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
