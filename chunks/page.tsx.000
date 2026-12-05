@@ -1,0 +1,51 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { describePrice, findPrice, parsePriceCsv, type PriceIndex, type PriceRecord } from "@/lib/pricing";
+
+type Vehicle = {
+  vin: string; make: string | null; model: string | null; modelYear: string | null;
+  trim: string | null; bodyClass: string | null; engine: string | null; fuelType: string | null;
+  transmission: string | null; driveType: string | null; manufacturer: string | null;
+  country: string | null; source: string; warnings: string[];
+};
+type AnyRecord = Record<string, unknown>;
+type Mode = "vin" | "oem" | "analogs" | "vehicles" | "fitment" | "brands";
+const labels: Record<Mode, string> = {
+  vin: "Şasi No ile ara", oem: "OEM numarasıyla ara", analogs: "Muadil parça bul",
+  vehicles: "Araç kataloğu", fitment: "Parça uyumluluğu", brands: "Üretici markaları",
+};
+const vehicleFields: Array<[string, keyof Vehicle]> = [
+  ["Marka", "make"], ["Model", "model"], ["Model yılı", "modelYear"], ["Donanım", "trim"],
+  ["Kasa tipi", "bodyClass"], ["Motor", "engine"], ["Yakıt", "fuelType"],
+  ["Şanzıman", "transmission"], ["Çekiş", "driveType"], ["Üretici", "manufacturer"],
+  ["Üretim ülkesi", "country"],
+];
+function obj(value: unknown): AnyRecord { return value && typeof value === "object" ? value as AnyRecord : {}; }
+function list(value: unknown): AnyRecord[] { return Array.isArray(value) ? value.map(obj) : []; }
+function priceForRecord(priceIndex: PriceIndex, record: AnyRecord): PriceRecord | null {
+  const oems = Array.isArray(record.matched_oems) ? record.matched_oems : record.matched_oem != null ? [record.matched_oem] : [];
+  return findPrice(priceIndex, { articleNr: record.article_nr, brand: record.brand, oems });
+}
+function normalizePartText(value: unknown): string {
+  return String(value ?? "").toLocaleLowerCase("tr-TR").replace(/[\\s._-]/g, "").replace(/[^a-z0-9ğüşöçıİ]/gi, "");
+}
+function knownOemPart(record: AnyRecord): { category: string; name: string } | null {
+  const refs = [
+    ...(Array.isArray(record.matched_oems) ? record.matched_oems : []),
+    record.matched_oem,
+  ].map(normalizePartText);
+  // Local reference knowledge: VW group 1J0 698 151 B is a front brake-pad set.
+  if (refs.includes("1j0698151b")) return { category: "Fren", name: "Fren balatası" };
+  return null;
+}
+function inferPartCategory(record: AnyRecord): string {
+  const text = [record.part_name, record.description, record.category, record.part_type].filter(Boolean).join(" ").toLocaleLowerCase("tr-TR");
+  if (/balata|fren|brake|disk|kaliper|kampana/.test(text)) return "Fren";
+  if (/filtre|filter/.test(text)) return "Filtre";
+  if (/yağ|motor|piston|conta|krank|triger|zincir/.test(text)) return "Motor";
+  if (/amortisör|süspansiyon|salıncak|rot başı|direksiyon/.test(text)) return "Süspansiyon";
+  if (text.trim()) return "Diğer açıklamalı";
+  return knownOemPart(record)?.category ?? "Belirsiz";
+}
+function inferredPartName(record: AnyRecord): string {

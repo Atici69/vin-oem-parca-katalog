@@ -1,0 +1,63 @@
+ror ?? "Sorgu başarısız.");
+    return data;
+  }
+  async function tryFirst17Characters() {
+    const candidate = query.trim().toUpperCase().slice(0, 17);
+    if (candidate.length !== 17 || loading) return;
+    setQuery(candidate);
+    resetResults();
+    setLoading(true);
+    try {
+      const data = await api(`/api/vin?vin=${encodeURIComponent(candidate)}`);
+      setVehicle(data.vehicle as Vehicle);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Şasi numarası çözümlenemedi.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (mode === "analogs" && !brand.trim()) { setError("Muadil araması için marka gerekli. OEM numarası için araç markasını (örn. VW), aftermarket numarası için parça üreticisini (örn. BOSCH) girin."); return; }
+    resetResults(); setAnalogPage(1); setAnalogFilter(""); setAnalogCategory("Tümü"); setLoading(true);
+    try {
+      if (mode === "vin") {
+        const data = await api(`/api/vin?vin=${encodeURIComponent(query)}`);
+        setVehicle(data.vehicle as Vehicle);
+      } else if (mode === "oem") {
+        setPayload(await api(`/api/parts?type=oe&query=${encodeURIComponent(query)}`));
+      } else if (mode === "analogs") {
+        setPayload(await api(`/api/catalog?op=analogs&article=${encodeURIComponent(query)}&brand=${encodeURIComponent(brand)}`));
+      } else if (mode === "vehicles") {
+        const p = new URLSearchParams({ op: "vehicles" });
+        if (brand.trim()) p.set("brand", brand.trim());
+        if (model.trim()) p.set("model", model.trim());
+        if (year.trim()) p.set("year", year.trim());
+        setPayload(await api(`/api/catalog?${p}`));
+      } else if (mode === "fitment") {
+        setPayload(await api(`/api/catalog?op=fitment&art_id=${encodeURIComponent(query)}`));
+      } else {
+        setPayload(await api("/api/catalog?op=brands"));
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Beklenmeyen hata."); }
+    finally { setLoading(false); }
+  }
+  async function loadArticleDetail(record: AnyRecord) {
+    const artId = Number(record.art_id);
+    if (!Number.isInteger(artId) || artId <= 0 || loading || articleDetailLoadingId !== null) return;
+    setArticleDetailLoadingId(artId); setError(""); setArticleDetailPayload(null); setArticleDetailRecord(record);
+    try {
+      const data = await api("/api/catalog?op=article-detail&art_id=" + artId);
+      setArticleDetailPayload(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Parça detayları yüklenemedi.");
+      setArticleDetailRecord(null);
+    } finally { setArticleDetailLoadingId(null); }
+  }
+  async function loadFitment(record: AnyRecord) {
+    const artId = Number(record.art_id);
+    if (!Number.isInteger(artId) || artId <= 0 || loading) return;
+    setFitmentLoadingId(artId); setError(""); setFitmentPayload(null); setFitmentArticle(record);
+    try {
+      const data = await api

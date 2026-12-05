@@ -1,0 +1,64 @@
+  const supplied = String(record.part_name ?? "").trim();
+  if (supplied) return supplied;
+  const known = knownOemPart(record);
+  return known ? known.name + " muadili (OEM referansından)" : "Ürün adı katalogda belirtilmemiş";
+}
+function partNameSource(record: AnyRecord): string {
+  if (String(record.part_name ?? "").trim()) return "Sağlayıcı katalog adı";
+  if (knownOemPart(record)) return "OEM referansından tahmin";
+  return "Ad bilgisi yok";
+}
+function partCategorySource(record: AnyRecord): string {
+  const text = [record.part_name, record.description, record.category, record.part_type].filter(Boolean).join(" ").trim();
+  if (text) return "Açıklama / katalog alanından sınıflandırıldı";
+  if (knownOemPart(record)) return "OEM referansından tahmin";
+  return "Tür doğrulanamadı";
+}
+function nestedRows(value: unknown): AnyRecord[] {
+  const root = obj(value);
+  const data = obj(root.data);
+  const inner = obj(data.data);
+  const deeper = obj(inner.data);
+  const providerRows = list(root.results);
+  const providerData = providerRows.map(item => obj(obj(item).data));
+  const candidates = [
+    data.results, data.crosses, data.vehicles, data.items,
+    inner.results, inner.crosses, inner.vehicles, inner.items,
+    deeper.results, deeper.crosses, deeper.vehicles, deeper.items,
+    root.crosses, root.vehicles,
+    ...providerData.flatMap(item => [obj(item.data).results, obj(item.data).crosses, item.results, item.crosses])
+  ];
+  for (const candidate of candidates) { const rows = list(candidate); if (rows.length) return rows; }
+  return [];
+}
+function exportAnalogCsv(records: AnyRecord[], priceIndex: PriceIndex) {
+  const columns = [
+    ["Üretici", "brand"],
+    ["Parça numarası", "article_nr"],
+    ["Parça adı", "part_name"],
+    ["Parça türü", "category"],
+    ["Ad kaynağı", "name_source"],
+    ["Tür sınıflandırma kaynağı", "category_source"],
+    ["OEM referansı", "matched_oems"],
+    ["Katalog ID", "art_id"],
+    ["Fiyat (TL)", "price"],
+    ["Stok", "stock"],
+  ] as const;
+  const cell = (value: unknown) => {
+    const text = Array.isArray(value) ? value.map(String).join(" | ") : String(value ?? "");
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+  const rows = [
+    columns.map(([label]) => cell(label)).join(";"),
+    ...records.map(record => columns.map(([label, key]) => {
+      if (key === "category") return cell(inferPartCategory(record));
+      if (key === "part_name") return cell(inferredPartName(record));
+      if (key === "name_source") return cell(partNameSource(record));
+      if (key === "category_source") return cell(partCategorySource(record));
+      if (key === "matched_oems") return cell(record.matched_oems ?? record.matched_oem);
+      if (key === "price") {
+        const entry = priceForRecord(priceIndex, record);
+        return cell(entry && entry.price != null ? entry.price.toFixed(2) : "Fiyat için sor");
+      }
+      if (key === "stock") {
+        const entry = priceForRecord(pri
