@@ -1,0 +1,37 @@
+le parçanın katalogdaki araç uygulamalarını sorgulayın. Başarılı istek 2 token." :
+           "Marka listesi sağlayıcıdan canlı alınır. Başarılı istek 1 token."}
+        </p>
+      </form>
+    </section>
+    {error && <section className="result"><div className="error">{error}</div></section>}
+    {vehicle && <section className="result">
+      <h2>{[vehicle.modelYear, vehicle.make, vehicle.model].filter(Boolean).join(" ") || (vehicle.make ? "Üretici kodu tanındı" : "Araç bilgisi çözümlendi")}</h2>
+      <div className="grid">{vehicleFields.map(([label,key])=><div className="field" key={key}><small>{label}</small><strong>{String(vehicle[key] || "Veri yok")}</strong></div>)}</div>
+      {vehicle.warnings?.map((warning,i)=><div className="notice" key={i}>{warning}</div>)}
+      <p className="hint">Kaynak: {vehicle.source}. Bu şasi numarası çözümü tek başına parça uyumluluğu kanıtı değildir.</p>
+      {vehicle.make && vehicle.model ? <>
+        <div className="actionrow">
+          <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("start")}>OEM şasi numarası parça ağacını aç · 200 token</button>
+          {["volkswagen", "vw", "audi", "škoda", "skoda", "seat", "porsche"].includes((vehicle.make ?? "").trim().toLocaleLowerCase("tr-TR")) && <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("vag-vin")}>VAG şasi numarası kataloğu · 50 token</button>}
+          {["toyota", "lexus"].includes((vehicle.make ?? "").trim().toLocaleLowerCase("tr-TR")) && <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("toyota-vin")}>Toyota / Lexus şasi numarası kataloğu · 50 token</button>}
+        </div>
+        <div className="hint">OEM şasi numarası kataloğu beta özelliğidir; ilk başarılı oturum 200 token, düğüm yükleme 20 token / düğüm olabilir. Başlatma işlemi manuel yapılır.</div>
+      </> : <div className="notice">
+        Yalnızca üretici kodu tanındı. Model ve motor doğrulanmadan ücretli OEM sorguları açılmadı; böylece eksik araç bilgisiyle token harcanmaz.
+        {vehicle.make && <div className="actionrow">
+          <button className="secondary" type="button" onClick={() => {
+            setMode("vehicles");
+            setBrand(vehicle.make ?? "");
+            setModel("");
+            setYear("");
+            setQuery("");
+            resetResults();
+            document.getElementById("arama-paneli")?.scrollIntoView({ behavior: "smooth" });
+          }}>
+            {vehicle.make} araç kataloğunda model seç
+          </button>
+        </div>}
+      </div>}
+    </section>}
+    {payload !== null && <section className="result">
+      <h2>{mode === "oem" ? "OEM katalog sonuçları" : mode === "analogs" ? "Muadil / eşdeğer parçalar" : mode === "vehicles" ? "Araç K-Type sonuçları" : mode === "fitment" ? "Araç uyumluluk kayıtları" : "Üretici markaları"}</h2>

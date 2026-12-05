@@ -1,0 +1,25 @@
+ssName="secondary" disabled={loading || analogCurrentPage >= analogPages} onClick={()=>loadVehicleParts(analogCurrentPage+1)}>Sonraki →</button>
+      </div>}
+      {mode === "analogs" && analogPages > 1 && <div className="pagination">
+        <button type="button" className="secondary" disabled={loading || analogCurrentPage <= 1} onClick={()=>loadAnalogPage(analogCurrentPage-1)}>← Önceki</button>
+        <span>Sayfa <b>{analogCurrentPage}</b> / {analogPages}</span>
+        <button type="button" className="secondary" disabled={loading || analogCurrentPage >= analogPages} onClick={()=>loadAnalogPage(analogCurrentPage+1)}>Sonraki →</button>
+      </div>}
+      <p className="hint">Katalog eşleşmesi, şasi numarasına özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
+    </section>}
+    {articleDetailPayload !== null && <section className="result fitment-result">
+      {(() => { const detail = obj(obj(obj(articleDetailPayload).data).data); const attrs = list(detail.attributes); const oems = Array.isArray(detail.oem_numbers) ? detail.oem_numbers.map(String) : []; const rawImage = typeof detail.img_url === "string" ? detail.img_url : ""; const image = rawImage.startsWith("https://") ? rawImage : rawImage.startsWith("/") ? "https://cdn.plan.parts" + rawImage : ""; return <>
+        <h2>Ürün detayları · {String(detail.brand ?? articleDetailRecord?.brand ?? "")} {String(detail.article_nr ?? articleDetailRecord?.article_nr ?? "")}</h2>
+        <p className="hint">Sağlayıcı: plan.parts · 2 token · Katalog detay kaydı</p>
+        {image && <img className="article-detail-image" src={image} alt="Katalog parça görseli" loading="lazy"/>}
+        <h3>{String(detail.part_name ?? "Ürün adı katalogda belirtilmemiş")}</h3>
+        {detail.description != null && <p>{String(detail.description)}</p>}
+        {oems.length > 0 && <div className="analog-meta"><span>OEM numaraları</span><b>{oems.join(", ")}</b></div>}
+        {attrs.length > 0 ? <div className="grid">{attrs.map((attr,index)=><div className="field" key={String(attr.id ?? attr.name ?? index)}><span>{String(attr.name ?? attr.key ?? "Özellik")}</span><strong>{String(attr.value ?? attr.text ?? "—")}</strong></div>)}</div> : <p className="hint">Bu kayıt için ayrı teknik özellik bilgisi bulunmuyor.</p>}
+      </>; })()}
+    </section>}
+    {fitmentPayload !== null && <section className="result fitment-result">
+      <h2>Parça uyumluluğu · {String(fitmentArticle?.brand ?? "")} {String(fitmentArticle?.article_nr ?? "")}</h2>
+      <p className="hint">Sağlayıcı: plan.parts · 2 token · Katalog araç uygulamaları</p>
+      {(() => { const rows = nestedRows(fitmentPayload); return rows.length ? <div className="grid">{rows.map((row,index)=><article className="field" key={String(row.ktype ?? index)}>
+        <div className="analog-card-top"><small>{String(row.brand ?? "Araç")}</small>{Boolean(row.fitting_posit
