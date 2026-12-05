@@ -34,3 +34,9 @@
 
 .article-detail-image{display:block;max-width:220px;max-height:180px;object-fit:contain;margin:12px 0;border:1px solid #e4eaf3;border-radius:12px;background:#fff;padding:8px}
 .article-detail-image+h3{margin-top:10px}
+
+
+.provenance-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.provenance{display:inline-flex;align-items:center;border:1px solid #e2e7ef;border-radius:7px;padding:4px 7px;color:#667085;background:#f8fafc;font-size:10px;line-height:1.35}
+.provenance.provider{color:#176b48;border-color:#ccebd9;background:#effaf3;font-weight:700}
+.provenance.inferred{color:#8b5a12;border-color:#f0dfb8;background:#fff8e8;font-weight:700}
