@@ -1,0 +1,29 @@
+name: Fix page.tsx separator
+on:
+  workflow_dispatch:
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove separator line if present
+        run: |
+          if grep -q 'chunks/page.tsx.002' app/page.tsx; then
+            sed -i '/=== chunks\/page.tsx.002 ===/d' app/page.tsx
+            echo "separator removed"
+          else
+            echo "no separator found"
+          fi
+      - name: Commit and push if changed
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add app/page.tsx
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "fix: remove separator line from app/page.tsx"
+            git push
+          fi
