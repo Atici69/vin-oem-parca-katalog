@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./fiyat.css";
 
 export const metadata: Metadata = {
   title: "Parça Atlası | Şasi, OEM ve Muadil Parça Araştırma",
