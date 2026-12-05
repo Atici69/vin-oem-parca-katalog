@@ -1,0 +1,67 @@
+-    if (value !== "") url.searchParams.set(name, value);
++    if (Array.isArray(value)) {
++      for (const item of value) {
++        if (item !== "") url.searchParams.append(name, item);
++      }
++    } else if (value !== "") {
++      url.searchParams.set(name, value);
++    }
+   }
+   let response: Response;
+   try {
+@@ -170,3 +223,65 @@ export async function searchEmshcloudAnalogs(article: string, brand: string, lim
+   }
+   return { rows, cost, remaining };
+ }
++
++/** Araç markaları listesi (emshcloud). */
++export async function getVehicleBrands(): Promise<{ brands: EmshcloudVehicleBrand[]; cost: number | null; remaining: number | null }> {
++  const payload = await request<EmshcloudVehicleBrand[]>("/v1/arac-marka", {});
++  return {
++    brands: asArray<EmshcloudVehicleBrand>(payload.sonuc),
++    cost: payload.meta?.maliyet ?? null,
++    remaining: payload.meta?.kalan_istek ?? null,
++  };
++}
++
++/** Markaya ait modeller (emshcloud). */
++export async function getVehicleModels(brandId: number, seri?: string): Promise<{ models: EmshcloudVehicleModel[]; cost: number | null; remaining: number | null }> {
++  const params: Record<string, string> = { marka: String(brandId) };
++  if (seri) params.seri = seri;
++  const payload = await request<EmshcloudVehicleModel[]>("/v1/arac-model", params);
++  return {
++    models: asArray<EmshcloudVehicleModel>(payload.sonuc),
++    cost: payload.meta?.maliyet ?? null,
++    remaining: payload.meta?.kalan_istek ?? null,
++  };
++}
++
++/** Markanın seri özet listesi (emshcloud). */
++export async function getVehicleSeries(brandId: number): Promise<{ series: unknown[]; cost: number | null; remaining: number | null }> {
++  const payload = await request<unknown[]>("/v1/arac-seri", { marka: String(brandId) });
++  return {
++    series: asArray<unknown>(payload.sonuc),
++    cost: payload.meta?.maliyet ?? null,
++    remaining: payload.meta?.kalan_istek ?? null,
++  };
++}
++
++/** Modele ait motor/tip varyantları (emshcloud). */
++export async function getVehicleMotors(modelId: number): Promise<{ motors: EmshcloudVehicleMotor[]; cost: number | null; remaining: number | null }> {
++  const payload = await request<EmshcloudVehicleMotor[]>("/v1/arac-motor", { model: String(modelId) });
++  return {
++    motors: asArray<EmshcloudVehicleMotor>(payload.sonuc),
++    cost: payload.meta?.maliyet ?? null,
++    remaining: payload.meta?.kalan_istek ?? null,
++  };
++}
++
++/** Araca uyan parçalar (emshcloud). */
++export async function getVehicleParts(tip: string, ktype: number, page = 1, limit = 100): Promise<EmshcloudVehiclePartsResult> {
++  const payload = await request<{ toplam?: number; sayfa?: number; limit?: number; sayfa_sayisi?: number; parcalar?: EmshcloudPart[] }>("/v1/arac-parca", {
++    tip,
++    ktype: String(ktype),
++    s: String(page),
++    limit: String(limit),
++  });
++  const sonuc = (payload.sonuc && typeof payload.sonuc === "object") ? payload.sonuc as { toplam?: number; sayfa?: number; limit?: number; sayfa_sayisi?: number; parcalar?: EmshcloudPart[] } : {};
