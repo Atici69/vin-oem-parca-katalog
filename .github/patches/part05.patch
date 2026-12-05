@@ -1,0 +1,36 @@
++      .then(data => { if (active) setVehicleMotors(list(obj(obj(data).data).motors ?? obj(data).motors)); })
++      .catch(() => { if (active) setVehicleMotors([]); })
++      .finally(() => { if (active) setVehicleMotorsLoading(false); });
++    return () => { active = false; };
++  }, [selectedModelId]);
+   const [fitmentLoadingId, setFitmentLoadingId] = useState<number | null>(null);
+   const [articleDetailPayload, setArticleDetailPayload] = useState<unknown>(null);
+   const [articleDetailRecord, setArticleDetailRecord] = useState<AnyRecord | null>(null);
+@@ -260,6 +304,18 @@ export default function Home() {
+     } catch (e) { setError(e instanceof Error ? e.message : "Muadil sayfası yüklenemedi."); }
+     finally { setLoading(false); }
+   }
++  async function loadVehicleParts(page = 1) {
++    if (!selectedMotor || loading) return;
++    const tip = String(selectedMotor.tip ?? "PassengerCar");
++    const ktype = Number(selectedMotor.ktype);
++    if (!Number.isInteger(ktype) || ktype <= 0) return;
++    setLoading(true); setError(""); resetResults();
++    try {
++      const data = await api(`/api/catalog?op=vehicle-parts&tip=${encodeURIComponent(tip)}&ktype=${ktype}&page=${page}&limit=100`);
++      setPayload(data);
++    } catch (e) { setError(e instanceof Error ? e.message : "Araç parçaları yüklenemedi."); }
++    finally { setLoading(false); }
++  }
+   async function runSpecificVin(kind: "vag-vin" | "toyota-vin") {
+     if (!vehicle) return;
+     const make = (vehicle.make ?? "").trim().toLocaleLowerCase("tr-TR");
+@@ -400,10 +456,26 @@ export default function Home() {
+     <section className="panel" id="arama-paneli">
+       <div className="panel-heading"><div><span className="panel-kicker">ARACINIZI TANIYALIM</span><h2>Aracınızı seçin, parçanızı araştırın</h2><p>Marka ve model kataloğundan ilerleyin ya da şasi numaranızla araç bilgilerini çözümleyin.</p></div><span className="panel-mark">01 / ARAMA</span></div>
+       <div className="tabs">
+-        {(Object.keys(labels) as Mode[]).map(key => <button type="button" key={key} className={`tab ${mode === key ? "active" : ""}`} onClick={() => {setMode(key);setBrand("");setModel("");setYear("");resetResults();}}>{labels[key]}</button>)}
++        {(Object.keys(labels) as Mode[]).map(key => <button type="button" key={key} className={`tab ${mode === key ? "active" : ""}`} onClick={() => {setMode(key);setBrand("");setModel("");setYear("");setSelectedBrandId(null);setSelectedModelId(null);setSelectedMotor(null);setVehicleModels([]);setVehicleMotors([]);resetResults();}}>{labels[key]}</button>)}
+       </div>
+       <form onSubmit={submit}>
+-        {mode === "vehicles" && <div className="searchrow extra"><input value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Marka (örn. VW, BMW, TOYOTA)"/><input value={model} onChange={e=>setModel(e.target.value)} placeholder="Model (örn. Golf, Corolla)"/><input value={year} onChange={e=>setYear(e.target.value)} placeholder="Yıl" inputMode="numeric"/></div>}
