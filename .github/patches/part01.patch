@@ -1,32 +1,29 @@
-diff --git a/README.md b/README.md
-index 43ca808..f49e619 100644
---- a/README.md
-+++ b/README.md
-@@ -4,20 +4,17 @@ Bağımsız otomotiv parça araştırma uygulaması. Rafımda ve Araç Teşhis P
+diff --git a/app/api/catalog/route.ts b/app/api/catalog/route.ts
+index 8ef72ca..74f5bb1 100644
+--- a/app/api/catalog/route.ts
++++ b/app/api/catalog/route.ts
+@@ -1,19 +1,23 @@
+ import { NextRequest, NextResponse } from "next/server";
+ import { z, ZodError } from "zod";
+ import { catalogRequest } from "@/lib/catalog/provider";
+-import { emshcloudConfigured, searchEmshcloudAnalogs } from "@/lib/catalog/emshcloud";
++import { emshcloudConfigured, searchEmshcloudAnalogs, getVehicleBrands, getVehicleModels, getVehicleMotors, getVehicleParts, toCatalogRow } from "@/lib/catalog/emshcloud";
+ import { getWmiVehicleMake } from "@/lib/vin";
  
- ## Aktif entegrasyonlar
+ export const runtime = "nodejs";
+ export const dynamic = "force-dynamic";
  
--- **Parça kaynağı (emshcloud):** `EMSHCLOUD_API_KEY` tanımlıysa OEM araması (`/v1/oem`), parça numarası araması (`/v1/ara`) ve muadil parça araması emshcloud Katalog API'sinden yapılır. Muadil araması önce numarayı OEM olarak dener, sonuç yoksa parçayı bulup `/v1/parca-muadil` eskiyen/yeni zincirini getirir. emshcloud yanıtı fiyat/stok içermez; fiyat ve stok `fiyatlar.csv` listesinden eşleştirilir. Anahtar yoksa plan.parts yedeği kullanılır.
-+- **Parça kaynağı (emshcloud):** `EMSHCLOUD_API_KEY` tanımlıysa OEM, parça numarası, muadil ve araç kataloğu (marka → model → motor → araca uyan parçalar) aramaları emshcloud Katalog API'sinden (`/v1/oem`, `/v1/ara`, `/v1/arac-*`) yapılır. emshcloud yanıtı fiyat/stok içermez; fiyat ve stok `fiyatlar.csv` listesinden eşleştirilir. Anahtar yoksa plan.parts yedeği kullanılır.
- 
--- **VIN çözümleme:** NHTSA vPIC (`GET /api/vin?vin=...`).
--Ücretsizdir; ABD pazarı ve üretici bildirimi kapsamı nedeniyle tüm dünya araçlarında aynı ayrıntı beklenmemelidir.
-+- **VIN çözümleme:** NHTSA vPIC (`GET /api/vin?vin=...`). Ücretsizdir; ABD pazarı ve üretici bildirimi kapsamı nedeniyle tüm dünya araçlarında aynı ayrıntı beklenmemelidir.
- - **OEM / aftermarket arama:** plan.parts Aftermarket Search (`GET /api/parts?type=oe|article&query=...`).
- - **Marka kataloğu:** `GET /api/catalog?op=brands` — sağlayıcı dokümanında 708 marka; 1 token.
- - **Araç / K-Type arama:** `GET /api/catalog?op=vehicles&brand=VW&model=Golf&year=2002` — 1 token.
- - **OEM çapraz referans / muadiller:** `GET /api/catalog?op=analogs&article=58101-1RA00&brand=HYUNDAI` — 2 tokens.
- - **Parça araç uygulamaları:** `GET /api/catalog?op=fitment&art_id=1043452` — 2 tokens.
--- **VAG VIN kataloğu:** `GET
--/api/catalog?op=vag-vin&vin=...` — 50 tokens; VW, Audi, Škoda, SEAT, Porsche katalog kapsamı.
-+- **VAG VIN kataloğu:** `GET /api/catalog?op=vag-vin&vin=...` — 50 tokens; VW, Audi, Škoda, SEAT, Porsche katalog kapsamı.
- - **Toyota / Lexus VIN kataloğu:** `GET /api/catalog?op=toyota-vin&vin=...` — 50 tokens.
--- **OEM katalog VIN oturumu (beta):** `GET /api/oem?action=start&vin=...`; oturum durumu, ağaç, düğüm yükleme ve sonuç uçları `/api/oem` üzerinden.
--VIN çözümü 200 tokens; başarılı düğüm yüklemesi 20 tokens/düğüm.
-+- **OEM katalog VIN oturumu (beta):** `GET /api/oem?action=start&vin=...`; oturum durumu, ağaç, düğüm yükleme ve sonuç uçları `/api/oem` üzerinden. VIN çözümü 200 tokens; başarılı düğüm yüklemesi 20 tokens/düğüm.
- 
- ## Güvenlik ve maliyet
- 
-@@ -25,14 +22,11 @@ VIN çözümü 200 tokens; başarılı düğüm yüklemesi 20 tokens/düğüm.
- 2. plan.parts ücretlendirmesi token bazlıdır. Uygulama maliyetli VIN/şema isteklerini kullanıcı başlatmadan otomatik çağırmaz.
- 3. plan.parts dokümanındaki başarılı istek maliyetleri değişebilir; canlı dokümanı kontrol edin: https://cdn.plan.parts/docs
+ const querySchema = z.object({
+-  op: z.enum(["brands", "vehicles", "analogs", "fitment", "article-detail", "vag-vin", "toyota-vin"]),
++  op: z.enum(["brands", "vehicles", "analogs", "fitment", "article-detail", "vag-vin", "toyota-vin", "vehicle-brands", "vehicle-models", "vehicle-motors", "vehicle-parts"]),
+   brand: z.preprocess((value) => typeof value === "string" && value.trim() === "" ? undefined : value, z.string().trim().min(1).max(80).optional()),
+   model: z.preprocess((value) => typeof value === "string" && value.trim() === "" ? undefined : value, z.string().trim().min(1).max(100).optional()),
+   year: z.coerce.number().int().min(1950).max(2100).optional(),
+   article: z.string().trim().min(2).max(64).optional(),
+   art_id: z.coerce.number().int().positive().optional(),
++  brand_id: z.coerce.number().int().positive().optional(),
++  model_id: z.coerce.number().int().positive().optional(),
++  tip: z.string().trim().min(1).max(40).optional(),
++  ktype: z.coerce.number().int().positive().optional(),
+   vin: z.string().trim().length(17).regex(/^[A-HJ-NPR-Z0-9]{17}$/).optional(),
+   page: z.coerce.number().int().min(1).max(100).default(1),
