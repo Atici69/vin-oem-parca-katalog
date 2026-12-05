@@ -26,16 +26,16 @@ export default function Home() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(""); setVehicle(null);
-    if (mode === "oem") {
-      setError("OEM parça kataloğu sağlayıcısı henüz bağlanmadı. Bu alanda tahmini parça eşleştirmesi gösterilmez.");
-      return;
-    }
     setLoading(true);
     try {
-      const response = await fetch(`/api/vin?vin=${encodeURIComponent(query)}`);
+      const endpoint = mode === "vin"
+        ? `/api/vin?vin=${encodeURIComponent(query)}`
+        : `/api/parts?type=oe&query=${encodeURIComponent(query)}`;
+      const response = await fetch(endpoint);
       const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.error ?? "VIN sorgusu başarısız.");
-      setVehicle(data.vehicle);
+      if (!response.ok || !data.ok) throw new Error(data.error ?? "Sorgu başarısız.");
+      if (mode === "vin") setVehicle(data.vehicle);
+      else setError(data.results?.length ? `${data.results.length} katalog sonucu bulundu.` : "Bu numara için katalog sonucu bulunamadı.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Bir hata oluştu.");
     } finally { setLoading(false); }
@@ -63,7 +63,7 @@ export default function Home() {
             maxLength={mode === "vin" ? 17 : 40} aria-label="Arama değeri" />
           <button className="primary" disabled={loading || !query.trim()}>{loading ? "Sorgulanıyor..." : "Sorgula"}</button>
         </div>
-        <p className="hint">{mode === "vin" ? "Örnek VIN: 1HGCM82633A004352 · I, O ve Q harfleri VIN içinde kullanılmaz." : "OEM arama, lisanslı katalog veri sağlayıcısı bağlandıktan sonra etkinleşecek."}</p>
+        <p className="hint">{mode === "vin" ? "Örnek VIN: 1HGCM82633A004352 · I, O ve Q harfleri VIN içinde kullanılmaz." : "OEM araması sunucu API rotasına bağlı; gerçek sonuç için lisanslı katalog sağlayıcısı gerekir."}</p>
       </form>
     </section>
     {error && <div className="result"><div className="error">{error}</div></div>}
