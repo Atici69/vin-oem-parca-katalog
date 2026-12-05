@@ -74,9 +74,12 @@ export default function Home() {
   const [fitmentPayload, setFitmentPayload] = useState<unknown>(null);
   const [fitmentArticle, setFitmentArticle] = useState<AnyRecord | null>(null);
   const [fitmentLoadingId, setFitmentLoadingId] = useState<number | null>(null);
+  const [articleDetailPayload, setArticleDetailPayload] = useState<unknown>(null);
+  const [articleDetailRecord, setArticleDetailRecord] = useState<AnyRecord | null>(null);
+  const [articleDetailLoadingId, setArticleDetailLoadingId] = useState<number | null>(null);
 
   function resetResults() {
-    setError(""); setPayload(null); setVehicle(null); setFitmentPayload(null); setFitmentArticle(null);
+    setError(""); setPayload(null); setVehicle(null); setFitmentPayload(null); setFitmentArticle(null); setArticleDetailPayload(null); setArticleDetailRecord(null);
     setSessionId(""); setSessionState(null); setTree(null); setOemResults(null); setBrandVinData(null);
   }
   async function api(url: string, method = "GET") {
@@ -110,6 +113,18 @@ export default function Home() {
       }
     } catch (e) { setError(e instanceof Error ? e.message : "Beklenmeyen hata."); }
     finally { setLoading(false); }
+  }
+  async function loadArticleDetail(record: AnyRecord) {
+    const artId = Number(record.art_id);
+    if (!Number.isInteger(artId) || artId <= 0 || loading || articleDetailLoadingId !== null) return;
+    setArticleDetailLoadingId(artId); setError(""); setArticleDetailPayload(null); setArticleDetailRecord(record);
+    try {
+      const data = await api("/api/catalog?op=article-detail&art_id=" + artId);
+      setArticleDetailPayload(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Parça detayları yüklenemedi.");
+      setArticleDetailRecord(null);
+    } finally { setArticleDetailLoadingId(null); }
   }
   async function loadFitment(record: AnyRecord) {
     const artId = Number(record.art_id);
@@ -262,6 +277,7 @@ export default function Home() {
             <div className="analog-name">{record.part_name != null && String(record.part_name).trim() ? String(record.part_name) : "Ürün adı katalogda belirtilmemiş"}</div>
             {matched.length > 0 && <div className="analog-meta"><span>Referans OEM</span><b>{matched.join(", ")}</b></div>}
             {record.sup_id != null && <div className="analog-meta"><span>Sağlayıcı ID</span><b>{String(record.sup_id)}</b></div>}
+            {Number(record.art_id) > 0 && <button type="button" className="secondary fitment-action" disabled={articleDetailLoadingId === Number(record.art_id)} onClick={()=>void loadArticleDetail(record)}>{articleDetailLoadingId === Number(record.art_id) ? "Detaylar yükleniyor..." : "Ürün detayları ve teknik özellikler · 2 token"}</button>}
             {articleUrl && <a href={articleUrl} target="_blank" rel="noreferrer">Katalog kaydını aç ↗</a>}
             {imageUrl && <a href={imageUrl} target="_blank" rel="noreferrer">Parça görselini aç ↗</a>}
             {Number(record.art_id) > 0 && <button type="button" className="secondary fitment-action" disabled={fitmentLoadingId === Number(record.art_id)} onClick={()=>void loadFitment(record)}>{fitmentLoadingId === Number(record.art_id) ? "Uyumluluk yükleniyor..." : "Uyumlu araçları göster · 2 token"}</button>}
@@ -275,6 +291,17 @@ export default function Home() {
         <button type="button" className="secondary" disabled={loading || analogCurrentPage >= analogPages} onClick={()=>loadAnalogPage(analogCurrentPage+1)}>Sonraki →</button>
       </div>}
       <p className="hint">Katalog eşleşmesi, VIN&apos;e özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
+    </section>}
+    {articleDetailPayload !== null && <section className="result fitment-result">
+      {(() => { const detail = obj(obj(articleDetailPayload).data).data; const attrs = list(detail.attributes); const oems = Array.isArray(detail.oem_numbers) ? detail.oem_numbers.map(String) : []; const rawImage = typeof detail.img_url === "string" ? detail.img_url : ""; const image = rawImage.startsWith("https://") ? rawImage : rawImage.startsWith("/") ? "https://cdn.plan.parts" + rawImage : ""; return <>
+        <h2>Ürün detayları · {String(detail.brand ?? articleDetailRecord?.brand ?? "")} {String(detail.article_nr ?? articleDetailRecord?.article_nr ?? "")}</h2>
+        <p className="hint">Sağlayıcı: plan.parts · 2 token · Katalog detay kaydı</p>
+        {image && <img className="article-detail-image" src={image} alt="Katalog parça görseli" loading="lazy"/>}
+        <h3>{String(detail.part_name ?? "Ürün adı katalogda belirtilmemiş")}</h3>
+        {detail.description != null && <p>{String(detail.description)}</p>}
+        {oems.length > 0 && <div className="analog-meta"><span>OEM numaraları</span><b>{oems.join(", ")}</b></div>}
+        {attrs.length > 0 ? <div className="grid">{attrs.map((attr,index)=><div className="field" key={String(attr.id ?? attr.name ?? index)}><span>{String(attr.name ?? attr.key ?? "Özellik")}</span><strong>{String(attr.value ?? attr.text ?? "—")}</strong></div>)}</div> : <p className="hint">Bu kayıt için ayrı teknik özellik bilgisi bulunmuyor.</p>}
+      </>; })()}
     </section>}
     {fitmentPayload !== null && <section className="result fitment-result">
       <h2>Parça uyumluluğu · {String(fitmentArticle?.brand ?? "")} {String(fitmentArticle?.article_nr ?? "")}</h2>
