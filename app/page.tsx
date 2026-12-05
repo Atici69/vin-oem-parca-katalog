@@ -11,7 +11,7 @@ type Vehicle = {
 type AnyRecord = Record<string, unknown>;
 type Mode = "vin" | "oem" | "analogs" | "vehicles" | "fitment" | "brands";
 const labels: Record<Mode, string> = {
-  vin: "VIN ile araç bul", oem: "OEM parça ara", analogs: "Muadil / eşdeğer bul",
+  vin: "Şasi No ile araç bul", oem: "OEM parça ara", analogs: "Muadil / eşdeğer bul",
   vehicles: "Marka-model seç", fitment: "Parça uyumluluğu", brands: "Marka kataloğu",
 };
 const vehicleFields: Array<[string, keyof Vehicle]> = [
@@ -218,7 +218,7 @@ export default function Home() {
       const data = await api("/api/catalog?op=" + kind + "&vin=" + encodeURIComponent(vehicle.vin));
       setBrandVinData(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Marka OEM VIN sorgusu başarısız.");
+      setError(e instanceof Error ? e.message : "Marka OEM şasi sorgusu başarısız.");
     } finally { setLoading(false); }
   }
   async function runOem(action: "start" | "state" | "tree" | "results" | "load", extra = "") {
@@ -241,7 +241,7 @@ export default function Home() {
     finally { setLoading(false); }
   }
 
-  const mainPlaceholder = mode === "vin" ? "17 karakterli VIN numarası" :
+  const mainPlaceholder = mode === "vin" ? "17 karakterli şasi numarası" :
     mode === "fitment" ? "plan.parts art_id" :
     mode === "analogs" ? "OEM veya aftermarket parça numarası" :
     mode === "oem" ? "OEM / üretici parça numarası" : "";
@@ -286,7 +286,7 @@ export default function Home() {
       <span className="pill">Çok kaynaklı otomotiv parça araştırması</span>
     </header>
     <section className="hero">
-      <div className="eyebrow">VIN · OEM · MUADİL · UYUMLULUK · KATALOG</div>
+      <div className="eyebrow">ŞASİ NO · OEM · MUADİL · UYUMLULUK · KATALOG</div>
       <h1>Doğru parçayı,<br/>doğru araç için bulun.</h1>
       <p className="sub">Araç kimliğini çözümleyin, OEM numaralarını ve eşdeğerlerini araştırın; katalog uyumluluğunu kaynak verisiyle inceleyin.</p>
     </section>
@@ -303,7 +303,7 @@ export default function Home() {
         </div>}
         {mode === "brands" && <button className="primary" disabled={loading} type="submit">{loading ? "Yükleniyor..." : "708+ marka kataloğunu getir"}</button>}
         <p className="hint">
-          {mode === "vin" ? "VIN çözümleme şu anda NHTSA vPIC kullanır. Pazar kapsamı üreticiye göre değişebilir." :
+          {mode === "vin" ? "Şasi numarası çözümleme şu anda NHTSA vPIC kullanır. Pazar kapsamı üreticiye göre değişebilir." :
            mode === "oem" ? "OEM araması plan.parts Aftermarket kataloğunda gerçek kayıt arar." :
            mode === "analogs" ? "OEM numarası için araç markası; aftermarket numarası için parça üreticisi girin. Başarılı istek 2 token." :
            mode === "vehicles" ? "708+ üretici kataloğunda marka, model ve üretim yılıyla K-Type araç kaydı arayın. Başarılı istek 1 token." :
@@ -317,13 +317,13 @@ export default function Home() {
       <h2>{[vehicle.modelYear, vehicle.make, vehicle.model].filter(Boolean).join(" ") || "Araç bilgisi çözümlendi"}</h2>
       <div className="grid">{vehicleFields.map(([label,key])=><div className="field" key={key}><small>{label}</small><strong>{String(vehicle[key] || "Veri yok")}</strong></div>)}</div>
       {vehicle.warnings?.map((warning,i)=><div className="notice" key={i}>{warning}</div>)}
-      <p className="hint">Kaynak: {vehicle.source}. Bu VIN çözümü tek başına parça uyumluluğu kanıtı değildir.</p>
+      <p className="hint">Kaynak: {vehicle.source}. Bu şasi numarası çözümü tek başına parça uyumluluğu kanıtı değildir.</p>
       <div className="actionrow">
-        <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("start")}>OEM VIN parça ağacını aç · 200 token</button>
-        <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("vag-vin")}>VAG VIN kataloğu · 50 token</button>
-        <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("toyota-vin")}>Toyota / Lexus VIN kataloğu · 50 token</button>
+        <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("start")}>OEM şasi numarası parça ağacını aç · 200 token</button>
+        <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("vag-vin")}>VAG şasi numarası kataloğu · 50 token</button>
+        <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("toyota-vin")}>Toyota / Lexus şasi numarası kataloğu · 50 token</button>
       </div>
-      <div className="hint">OEM VIN kataloğu beta özelliğidir; ilk başarılı oturum 200 token, düğüm yükleme 20 token / düğüm olabilir. Başlatma işlemi manuel yapılır.</div>
+      <div className="hint">OEM şasi numarası kataloğu beta özelliğidir; ilk başarılı oturum 200 token, düğüm yükleme 20 token / düğüm olabilir. Başlatma işlemi manuel yapılır.</div>
     </section>}
     {payload !== null && <section className="result">
       <h2>{mode === "oem" ? "OEM katalog sonuçları" : mode === "analogs" ? "Muadil / eşdeğer parçalar" : mode === "vehicles" ? "Araç K-Type sonuçları" : mode === "fitment" ? "Araç uyumluluk kayıtları" : "Üretici markaları"}</h2>
@@ -370,7 +370,7 @@ export default function Home() {
         <span>Sayfa <b>{analogCurrentPage}</b> / {analogPages}</span>
         <button type="button" className="secondary" disabled={loading || analogCurrentPage >= analogPages} onClick={()=>loadAnalogPage(analogCurrentPage+1)}>Sonraki →</button>
       </div>}
-      <p className="hint">Katalog eşleşmesi, VIN&apos;e özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
+      <p className="hint">Katalog eşleşmesi, şasi numarasına özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
     </section>}
     {articleDetailPayload !== null && <section className="result fitment-result">
       {(() => { const detail = obj(obj(obj(articleDetailPayload).data).data); const attrs = list(detail.attributes); const oems = Array.isArray(detail.oem_numbers) ? detail.oem_numbers.map(String) : []; const rawImage = typeof detail.img_url === "string" ? detail.img_url : ""; const image = rawImage.startsWith("https://") ? rawImage : rawImage.startsWith("/") ? "https://cdn.plan.parts" + rawImage : ""; return <>
@@ -394,11 +394,11 @@ export default function Home() {
         <div className="analog-meta"><span>K-Type</span><b>{String(row.ktype ?? "—")}</b></div>
         {Array.isArray(row.vehicle_criteria) && row.vehicle_criteria.length > 0 && <div className="analog-meta"><span>Uyumluluk kriterleri</span><b>{row.vehicle_criteria.map(item=>{const c=obj(item);return String(c.criteria_name ?? "Kriter") + ": " + String(c.value ?? "—");}).join(" · ")}</b></div>}
       </article>)}</div> : <div className="empty-state">Bu parça için uyumluluk aracı bulunamadı veya sağlayıcı kayıt döndürmedi.</div>; })()}
-      <p className="hint">Bu liste katalog uygulamasıdır; aracın VIN/şasi, motor kodu, fren sistemi ve üretim donanımıyla son kontrol yapılmalıdır.</p>
+      <p className="hint">Bu liste katalog uygulamasıdır; aracın şasi numarası, motor kodu, fren sistemi ve üretim donanımıyla son kontrol yapılmalıdır.</p>
     </section>}
-    {brandVinData !== null && <section className="result"><h2>Markaya özel OEM VIN yanıtı</h2><pre className="json">{pretty(brandVinData)}</pre><p className="hint">Yalnızca ilgili OEM kataloğunda tanımlı marka ve araçlarda veri döner.</p></section>}
+    {brandVinData !== null && <section className="result"><h2>Markaya özel OEM şasi numarası yanıtı</h2><pre className="json">{pretty(brandVinData)}</pre><p className="hint">Yalnızca ilgili OEM kataloğunda tanımlı marka ve araçlarda veri döner.</p></section>}
     {sessionId && <section className="result">
-      <h2>VIN OEM kataloğu · Oturum {sessionId}</h2>
+      <h2>Şasi No OEM kataloğu · Oturum {sessionId}</h2>
       <div className="actionrow">
         <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("state")}>Oturum durumunu getir</button>
         <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("tree")}>Parça ağacını getir</button>
@@ -411,7 +411,7 @@ export default function Home() {
       {sessionState !== null && <><h3>Oturum durumu</h3><pre className="json">{pretty(sessionState)}</pre></>}
       {tree !== null && <><h3>Parça ağacı</h3><pre className="json">{pretty(tree)}</pre></>}
       {oemResults !== null && <><h3>Şema ve OEM parça sonuçları</h3><pre className="json">{pretty(oemResults)}</pre></>}
-      <p className="hint">OEM VIN katalog API&apos;si beta durumundadır. Ağaçta yaprak düğümler yüklenince şema, pozisyon ve OEM numaraları sonuçlarda görünür.</p>
+      <p className="hint">OEM şasi numarası katalog API&apos;si beta durumundadır. Ağaçta yaprak düğümler yüklenince şema, pozisyon ve OEM numaraları sonuçlarda görünür.</p>
     </section>}
     <section className="features">
       <article className="feature"><b>708+ marka</b><p>Aftermarket kataloğunda üretici, model ve K-Type araç araması.</p></article>
