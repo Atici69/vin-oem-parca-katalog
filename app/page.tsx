@@ -312,6 +312,35 @@ export default function Home() {
       </div>
       <div className="hero-index"><b>01</b><span>PARÇA ATLASI</span><i/></div>
     </section>
+    <section className="oem-confidence" aria-labelledby="oem-confidence-title">
+      <div className="confidence-copy">
+        <span className="confidence-kicker"><i/> PARÇA EŞLEŞTİRMEDE GÜVEN</span>
+        <h2 id="oem-confidence-title">Orijinal kodla <em>birebir eşleşmeyi</em> bulun.</h2>
+        <p>Aradığınız parçayı OEM numarasıyla karşılaştırın, eşleşen orijinal referansları ve muadil katalog kayıtlarını inceleyin. Aracınıza uygunluğu ise şasi, motor ve üretim kriterleriyle ayrıca doğrulayın.</p>
+        <div className="confidence-actions">
+          <a className="confidence-primary" href="#arama-paneli" onClick={()=>setMode("vin")}>Şasi ile parça bul <span>→</span></a>
+          <a className="confidence-link" href="#neden-uyar">Neden Uyan? <span>↗</span></a>
+        </div>
+        <div className="confidence-note"><b>Önemli:</b> OEM referansı eşleşmesi tek başına araç uyumluluğu garantisi değildir.</div>
+      </div>
+      <div className="confidence-visual" aria-hidden="true">
+        <div className="confidence-grid"/>
+        <svg viewBox="0 0 480 330" role="presentation">
+          <path className="connector" d="M240 164 L116 78 M240 164 L365 78 M240 164 L116 255 M240 164 L365 255"/>
+          <circle className="connector-dot" cx="116" cy="78" r="7"/><circle className="connector-dot" cx="365" cy="78" r="7"/><circle className="connector-dot" cx="116" cy="255" r="7"/><circle className="connector-dot" cx="365" cy="255" r="7"/>
+          <rect className="node" x="47" y="40" width="138" height="76" rx="13"/><rect className="node" x="296" y="40" width="138" height="76" rx="13"/>
+          <rect className="node" x="47" y="217" width="138" height="76" rx="13"/><rect className="node" x="296" y="217" width="138" height="76" rx="13"/>
+          <rect className="core" x="171" y="113" width="138" height="102" rx="18"/>
+          <circle className="core-ring" cx="240" cy="151" r="20"/><path className="core-check" d="M230 151l7 7 14-16"/>
+          <text className="svg-title" x="116" y="83" textAnchor="middle">OEM KODU</text><text className="svg-sub" x="116" y="99" textAnchor="middle">ORİJİNAL REFERANS</text>
+          <text className="svg-title" x="365" y="83" textAnchor="middle">MUADİL</text><text className="svg-sub" x="365" y="99" textAnchor="middle">KATALOG KAYDI</text>
+          <text className="svg-title" x="116" y="260" textAnchor="middle">ARAÇ</text><text className="svg-sub" x="116" y="276" textAnchor="middle">ŞASİ / MOTOR</text>
+          <text className="svg-title" x="365" y="260" textAnchor="middle">KONTROL</text><text className="svg-sub" x="365" y="276" textAnchor="middle">UYUMLULUK</text>
+          <text className="svg-core" x="240" y="190" textAnchor="middle">EŞLEŞME</text>
+        </svg>
+        <span className="confidence-stamp">PARÇA ATLASI · OE MATCH</span>
+      </div>
+    </section>
     <section className="panel" id="arama-paneli">
       <div className="panel-heading"><div><span className="panel-kicker">ARACINIZI TANIYALIM</span><h2>Aracınızı seçin, parçanızı araştırın</h2><p>Marka ve model kataloğundan ilerleyin ya da şasi numaranızla araç bilgilerini çözümleyin.</p></div><span className="panel-mark">01 / ARAMA</span></div>
       <div className="tabs">
@@ -443,6 +472,7 @@ export default function Home() {
       <button type="button" onClick={()=>{setMode("brands");document.getElementById("arama-paneli")?.scrollIntoView({behavior:"smooth"});}}><span className="hub-icon">⌘</span><span><b>Marka Kataloğu</b><small>Üretici listesine göz atın</small></span><i>↗</i></button>
     </section>
     <section className="features" id="ozellikler">
+      <article className="feature" id="neden-uyar"><b>Neden Uyan?</b><p>OEM referansı, katalog kaydı ve araç uygulaması ayrı ayrı incelenir. Sağlayıcı verisi bulunmayan uyumluluk bilgisi kesin sonuç olarak sunulmaz.</p></article>
       <article className="feature"><b>708+ marka</b><p>Aftermarket kataloğunda üretici, model ve K-Type araç araması.</p></article>
       <article className="feature"><b>OEM ve muadil</b><p>OEM referanslarından eşdeğer satış sonrası parça numaralarına geçiş.</p></article>
       <article className="feature"><b>Uyumluluk ve şemalar</b><p>Parça araç uygulamaları, ayrıca VAG ve Toyota/Lexus OEM şasi numarası katalogları.</p></article>
