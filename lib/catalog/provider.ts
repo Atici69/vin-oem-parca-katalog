@@ -14,7 +14,7 @@ async function request(path: string, init?: RequestInit): Promise<Json> {
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...init?.headers,
     },
-    cache: "no-store",
+    cache: init?.cache ?? "no-store",
     signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) {
@@ -45,12 +45,12 @@ function resultCount(payload: Json): number {
 
 export async function searchPartNumber(type: CatalogSearchType, query: string): Promise<CatalogProviderResult> {
   const params = new URLSearchParams({ q: query, type: type === "oe" ? "OEM" : "ArticleNumber", lang: "en", limit: "60" });
-  const data = await request(`/aftermarket/search?${params}`);
+  const data = await request(`/aftermarket/search?${params}`, { cache: "force-cache", next: { revalidate: 3600 } });
   return { provider: "plan.parts", query, matchType: type, count: resultCount(data), data };
 }
 
 export async function catalogRequest(path: string, init?: RequestInit): Promise<Json> {
-  return request(path, init);
+  return request(path, { ...init, cache: "force-cache", next: { revalidate: 86400 } });
 }
 
 export async function searchCatalogs(type: CatalogSearchType, query: string): Promise<ProviderSearchOutcome[]> {
