@@ -1,0 +1,56 @@
+name: Price lookup with OEM reference
+on:
+  workflow_dispatch:
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Include display_nr in price lookups
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("app/page.tsx")
+          text = path.read_text(encoding="utf-8")
+
+          old = (
+              "function priceForRecord(priceIndex: PriceIndex, record: AnyRecord): PriceRecord | null {\n"
+              "  const oems = Array.isArray(record.matched_oems) ? record.matched_oems : record.matched_oem != null ? [record.matched_oem] : [];\n"
+              "  return findPrice(priceIndex, { articleNr: record.article_nr, brand: record.brand, oems });\n"
+              "}\n"
+          )
+          new = (
+              "function priceForRecord(priceIndex: PriceIndex, record: AnyRecord): PriceRecord | null {\n"
+              "  const oems = Array.isArray(record.matched_oems) ? record.matched_oems : record.matched_oem != null ? [record.matched_oem] : [];\n"
+              "  // OEM aramalarinda kaydin kendi OEM referansi (display_nr) matched_oems alaninda gelmez;\n"
+              "  // fiyat listesiyle eslesebilmesi icin onu da referans listesine ekliyoruz.\n"
+              "  if (record.display_nr != null) oems.push(record.display_nr);\n"
+              "  return findPrice(priceIndex, { articleNr: record.article_nr, brand: record.brand, oems });\n"
+              "}\n"
+          )
+
+          if "if (record.display_nr != null) oems.push(record.display_nr);" in text:
+              print("already applied")
+              raise SystemExit(0)
+
+          if old not in text:
+              print("pattern not found")
+              raise SystemExit(1)
+
+          path.write_text(text.replace(old, new, 1), encoding="utf-8")
+          print("patched")
+          PY
+      - name: Commit and push if changed
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add app/page.tsx
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "fix: match OEM price records via display_nr reference"
+            git push
+          fi
