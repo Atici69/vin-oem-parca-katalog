@@ -1,0 +1,48 @@
+.data).session_id ?? "");
+        if (!id) throw new Error("Sağlayıcı oturum numarası döndürmedi.");
+        setSessionId(id); setSessionState(data.data);
+      } else if (action === "state") setSessionState(data.data);
+      else if (action === "tree") setTree(data.data);
+      else if (action === "results" || action === "load") setOemResults(data.data);
+    } catch (e) { setError(e instanceof Error ? e.message : "OEM katalog işlemi başarısız."); }
+    finally { setLoading(false); }
+  }
+
+  const mainPlaceholder = mode === "vin" ? "17 karakterli şasi numarası" :
+    mode === "fitment" ? "plan.parts art_id" :
+    mode === "analogs" ? "OEM veya aftermarket parça numarası" :
+    mode === "oem" ? "OEM / üretici parça numarası" : "";
+  const records = nestedRows(payload);
+  const meta = obj(payload);
+  const analogData = obj(obj(meta.data).data);
+  const analogTotal = Number(analogData.total ?? analogData.count ?? records.length);
+  const analogCurrentPage = Number(analogData.page ?? analogPage);
+  const analogPages = Number(analogData.pages ?? Math.max(1, Math.ceil(analogTotal / Number(analogData.per_page ?? 100))));
+  const analogRecordKey = (record: AnyRecord, index: number) => {
+    const brandKey = normalizePartText(record.brand);
+    const articleKey = normalizePartText(record.article_nr);
+    const oemValue = record.matched_oem ?? (Array.isArray(record.matched_oems) ? record.matched_oems.join("|") : "");
+    const oemKey = normalizePartText(oemValue);
+    // Do not collapse unrelated provider rows when identifying fields are absent.
+    if (!brandKey && !articleKey && !oemKey) {
+      return record.art_id != null ? "art_id::" + String(record.art_id) : "row::" + index;
+    }
+    return [brandKey, articleKey, oemKey].join("::");
+  };
+  const uniqueAnalogRecords = records.filter((record, index, all) =>
+    all.findIndex((candidate, candidateIndex) => analogRecordKey(candidate, candidateIndex) === analogRecordKey(record, index)) === index
+  );
+  const duplicateAnalogCount = Math.max(0, records.length - uniqueAnalogRecords.length);
+  const analogCategories = ["Tümü", "Fren", "Filtre", "Motor", "Süspansiyon", "Diğer açıklamalı", "Belirsiz"];
+  const visibleAnalogRecords = uniqueAnalogRecords.filter(record => {
+    const needle = analogFilter.trim().toLocaleLowerCase("tr-TR");
+    const matched = Array.isArray(record.matched_oems) ? record.matched_oems : [];
+    const textMatch = !needle || [
+      record.brand, record.article_nr, inferredPartName(record), record.part_name,
+      record.matched_oem, record.sup_id, inferPartCategory(record), ...matched,
+    ].some(value => String(value ?? "").toLocaleLowerCase("tr-TR").includes(needle));
+    const categoryMatch = analogCategory === "Tümü" || inferPartCategory(record) === analogCategory;
+    return textMatch && categoryMatch;
+  });
+  const providerResults = list(meta.results);
+  const total = providerResults.reduce((sum, item) => sum + (typeof item.count === "number" ? item.cou
