@@ -46,13 +46,28 @@ function valueOf(row: Record<string, unknown>, key: string): string | null {
 export async function decodeVin(input: string): Promise<VehicleDecode> {
   const vin = vinSchema.parse(input);
 
-  // VF7, Avrupa pazarı Citroën WMI kodudur. NHTSA vPIC ABD pazarı
-  // kurallarını uyguladığı için check-digit/model-year uyarıları üretir;
-  // bu araçlarda bu sonuçları araç kimliği gibi sunmayız.
-  if (vin.startsWith("VF7")) {
+  // Avrupa üreticilerinin yaygın WMI kodları. Bu eşleme yalnızca üreticiyi
+  // tanımlar; model, motor, donanım veya gerçek montaj ülkesini çözmez.
+  const europeanWmi: Record<string, { make: string; manufacturer: string }> = {
+    VF1: { make: "Renault", manufacturer: "Renault SAS" },
+    VF3: { make: "Peugeot", manufacturer: "Automobiles Peugeot" },
+    VF7: { make: "Citroën", manufacturer: "Automobiles Citroën" },
+    UU1: { make: "Dacia", manufacturer: "Automobile Dacia S.A." },
+    ZFA: { make: "Fiat", manufacturer: "Fiat Auto S.p.A." },
+    W0L: { make: "Opel", manufacturer: "Opel Automobile GmbH" },
+    WBA: { make: "BMW", manufacturer: "BMW AG" },
+    WDB: { make: "Mercedes-Benz", manufacturer: "Mercedes-Benz AG" },
+    WVW: { make: "Volkswagen", manufacturer: "Volkswagen AG" },
+    WAU: { make: "Audi", manufacturer: "AUDI AG" },
+    TMB: { make: "Škoda", manufacturer: "Škoda Auto a.s." },
+    VSS: { make: "SEAT", manufacturer: "SEAT S.A." },
+    WF0: { make: "Ford", manufacturer: "Ford-Werke GmbH" },
+  };
+  const wmi = europeanWmi[vin.slice(0, 3)];
+  if (wmi) {
     return {
       vin,
-      make: "Citroën",
+      make: wmi.make,
       model: null,
       modelYear: null,
       trim: null,
@@ -61,12 +76,13 @@ export async function decodeVin(input: string): Promise<VehicleDecode> {
       fuelType: null,
       transmission: null,
       driveType: null,
-      manufacturer: "Automobiles Citroën",
-      country: "Fransa",
+      manufacturer: wmi.manufacturer,
+      // WMI, aracın fiilî üretim/montaj ülkesini kanıtlamaz.
+      country: null,
       source: "Üretici kodu (WMI)",
       warnings: [
-        "Citroën üretici kodu (VF7) tanındı. NHTSA vPIC Avrupa araçlarını güvenilir biçimde çözümleyemediğinden bu araç için kullanılmadı.",
-        "Model, motor, donanım ve üretim yılı henüz doğrulanmadı. Kesin parça uyumluluğu için üreticiye ait şasi/OEM kataloğu veya araç üzerindeki kimlik bilgileri gerekir.",
+        `${wmi.make} üretici kodu (${vin.slice(0, 3)}) tanındı. NHTSA vPIC ABD pazarı doğrulamalarını uygulayabildiğinden bu Avrupa WMI kodunda tek başına güvenilir araç çözümü olarak kullanılmadı.`,
+        "WMI eşlemesi yalnızca üreticiyi tanır. Model, model yılı, motor, donanım ve üretim yeri henüz doğrulanmadı; kesin parça uyumluluğu için üreticiye ait şasi/OEM kataloğu veya doğrulanmış araç kaydı gerekir.",
       ],
     };
   }
