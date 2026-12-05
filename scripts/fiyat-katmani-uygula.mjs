@@ -52,13 +52,7 @@ replaceOnce(
     '        const entry = priceForRecord(priceIndex, record);',
     '        if (!entry || entry.price == null) return cell("-");',
     '        return cell(entry.stock > 0 ? `Stokta (${entry.stock})` : "Siparişle");',
-    '      }',
-    '      return cell(record[key]);', '')
-);
-
-replaceOnce(
-  u('      return cell(record[key]);'),
-  u('      return cell(record[key]);')
+    '      }', '')
 );
 
 replaceOnce(
@@ -112,6 +106,10 @@ replaceOnce(
     '              <span className={`stock-badge ${priceView.stockClass}`}>{priceView.stockText}</span>',
     '            </div>}', '')
 );
+
+if (!source.includes("priceForRecord") || !source.includes("price-block")) {
+  throw new Error("Fiyat katmanı eklenemedi; beklenen işaretler bulunamadı.");
+}
 
 writeFileSync(file, source);
 console.log("app/page.tsx fiyat katmanıyla güncellendi.");

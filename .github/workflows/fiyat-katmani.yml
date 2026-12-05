@@ -1,3 +1,4 @@
+# Fiyat katmanını app/page.tsx dosyasına uygular ve kendini siler.
 name: Fiyat katmanını uygula
 on:
   push:
