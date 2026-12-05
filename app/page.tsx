@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 type Vehicle = {
   vin: string; make: string | null; model: string | null; modelYear: string | null;
@@ -136,6 +136,13 @@ export default function Home() {
   const [analogCategory, setAnalogCategory] = useState("Tümü");
   const [fitmentPayload, setFitmentPayload] = useState<unknown>(null);
   const [fitmentArticle, setFitmentArticle] = useState<AnyRecord | null>(null);
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [confidenceSlide, setConfidenceSlide] = useState(0);
+  useEffect(() => {
+    const heroTimer = window.setInterval(() => setHeroSlide(value => (value + 1) % 2), 5000);
+    const confidenceTimer = window.setInterval(() => setConfidenceSlide(value => (value + 1) % 2), 5600);
+    return () => { window.clearInterval(heroTimer); window.clearInterval(confidenceTimer); };
+  }, []);
   const [fitmentLoadingId, setFitmentLoadingId] = useState<number | null>(null);
   const [articleDetailPayload, setArticleDetailPayload] = useState<unknown>(null);
   const [articleDetailRecord, setArticleDetailRecord] = useState<AnyRecord | null>(null);
@@ -302,15 +309,17 @@ export default function Home() {
         <div className="hero-actions"><a className="hero-primary" href="#arama-paneli" onClick={()=>setMode("vin")}>Şasi ile parça bul <span>→</span></a><a className="hero-secondary" href="#ozellikler">Nasıl çalışır?</a></div>
         <div className="hero-proof"><span>●</span> Kaynak bilgisi görünür <i/> <span>●</span> Uyumluluk ayrı doğrulanır</div>
       </div>
-      <div className="hero-art" aria-hidden="true">
-        <div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/>
-        <div className="art-core"><svg viewBox="0 0 360 360" role="presentation">
-          <circle cx="180" cy="180" r="145" className="disc-ring"/><circle cx="180" cy="180" r="119" className="disc-inner"/><circle cx="180" cy="180" r="78" className="disc-hub"/>
-          {Array.from({length:8},(_,i)=><rect key={i} x="172" y="47" width="16" height="42" rx="7" transform={`rotate(${i*45} 180 180)`} className="disc-slot"/>)}
-          <circle cx="180" cy="180" r="31" className="disc-center"/>{Array.from({length:5},(_,i)=><circle key={i} cx={180+Math.cos(i*Math.PI*2/5)*48} cy={180+Math.sin(i*Math.PI*2/5)*48} r="5" className="disc-bolt"/>)}
-        </svg></div>
-        <div className="art-label label-top"><b>OE</b><span>ORİJİNAL REFERANS</span></div><div className="art-label label-bottom"><b>↗</b><span>MUADİL KATALOĞU</span></div>
-        <div className="art-coordinate">PA / 01 — PART IDENTIFICATION</div>
+      <div className="hero-art hero-carousel">
+        <div className={`hero-slide ${heroSlide===0?"is-active":""}`} aria-hidden={heroSlide!==0}>
+          <div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/>
+          <div className="art-core"><svg viewBox="0 0 360 360" role="presentation"><circle cx="180" cy="180" r="145" className="disc-ring"/><circle cx="180" cy="180" r="119" className="disc-inner"/><circle cx="180" cy="180" r="78" className="disc-hub"/>{Array.from({length:8},(_,i)=><rect key={i} x="172" y="47" width="16" height="42" rx="7" transform={`rotate(${i*45} 180 180)`} className="disc-slot"/>)}<circle cx="180" cy="180" r="31" className="disc-center"/>{Array.from({length:5},(_,i)=><circle key={i} cx={180+Math.cos(i*Math.PI*2/5)*48} cy={180+Math.sin(i*Math.PI*2/5)*48} r="5" className="disc-bolt"/>)}</svg></div>
+          <div className="art-label label-top"><b>OE</b><span>ORİJİNAL REFERANS</span></div><div className="art-label label-bottom"><b>↗</b><span>MUADİL KATALOĞU</span></div><div className="art-coordinate">PA / 01 — PART IDENTIFICATION</div>
+        </div>
+        <div className={`hero-slide hero-slide-alt ${heroSlide===1?"is-active":""}`} aria-hidden={heroSlide!==1}>
+          <div className="slide-orbit"><svg viewBox="0 0 360 300" role="presentation"><path d="M180 40v48M180 212v48M70 150h48M242 150h48M102 72l34 34M224 194l34 34M258 72l-34 34M136 194l-34 34" className="slide-lines"/><circle cx="180" cy="150" r="94" className="slide-ring"/><circle cx="180" cy="150" r="62" className="slide-ring-inner"/><path d="M145 151l24 24 49-55" className="slide-check"/></svg></div>
+          <div className="slide-caption"><b>ŞASİDEN DOĞRU ARACA</b><span>17 haneli kimlik · Araç bilgisi · Parça araştırması</span></div><div className="art-coordinate">PA / 02 — VEHICLE IDENTIFICATION</div>
+        </div>
+        <div className="hero-slider-dots" aria-label="Ana görsel slaytları"><button type="button" className={heroSlide===0?"active":""} aria-label="Birinci görsel" onClick={()=>setHeroSlide(0)}/><button type="button" className={heroSlide===1?"active":""} aria-label="İkinci görsel" onClick={()=>setHeroSlide(1)}/></div>
       </div>
       <div className="hero-index"><b>01</b><span>PARÇA ATLASI</span><i/></div>
     </section>
@@ -325,22 +334,14 @@ export default function Home() {
         </div>
         <div className="confidence-note"><b>Önemli:</b> OEM referansı eşleşmesi tek başına araç uyumluluğu garantisi değildir.</div>
       </div>
-      <div className="confidence-visual" aria-hidden="true">
-        <div className="confidence-grid"/>
-        <svg viewBox="0 0 480 330" role="presentation">
-          <path className="connector" d="M240 164 L116 78 M240 164 L365 78 M240 164 L116 255 M240 164 L365 255"/>
-          <circle className="connector-dot" cx="116" cy="78" r="7"/><circle className="connector-dot" cx="365" cy="78" r="7"/><circle className="connector-dot" cx="116" cy="255" r="7"/><circle className="connector-dot" cx="365" cy="255" r="7"/>
-          <rect className="node" x="47" y="40" width="138" height="76" rx="13"/><rect className="node" x="296" y="40" width="138" height="76" rx="13"/>
-          <rect className="node" x="47" y="217" width="138" height="76" rx="13"/><rect className="node" x="296" y="217" width="138" height="76" rx="13"/>
-          <rect className="core" x="171" y="113" width="138" height="102" rx="18"/>
-          <circle className="core-ring" cx="240" cy="151" r="20"/><path className="core-check" d="M230 151l7 7 14-16"/>
-          <text className="svg-title" x="116" y="83" textAnchor="middle">OEM KODU</text><text className="svg-sub" x="116" y="99" textAnchor="middle">ORİJİNAL REFERANS</text>
-          <text className="svg-title" x="365" y="83" textAnchor="middle">MUADİL</text><text className="svg-sub" x="365" y="99" textAnchor="middle">KATALOG KAYDI</text>
-          <text className="svg-title" x="116" y="260" textAnchor="middle">ARAÇ</text><text className="svg-sub" x="116" y="276" textAnchor="middle">ŞASİ / MOTOR</text>
-          <text className="svg-title" x="365" y="260" textAnchor="middle">KONTROL</text><text className="svg-sub" x="365" y="276" textAnchor="middle">UYUMLULUK</text>
-          <text className="svg-core" x="240" y="190" textAnchor="middle">EŞLEŞME</text>
-        </svg>
-        <span className="confidence-stamp">PARÇA ATLASI · OE MATCH</span>
+      <div className="confidence-visual confidence-carousel">
+        <div className={`confidence-slide ${confidenceSlide===0?"is-active":""}`} aria-hidden={confidenceSlide!==0}>
+          <div className="confidence-grid"/><svg viewBox="0 0 480 330" role="presentation"><path className="connector" d="M240 164 L116 78 M240 164 L365 78 M240 164 L116 255 M240 164 L365 255"/><circle className="connector-dot" cx="116" cy="78" r="7"/><circle className="connector-dot" cx="365" cy="78" r="7"/><circle className="connector-dot" cx="116" cy="255" r="7"/><circle className="connector-dot" cx="365" cy="255" r="7"/><rect className="node" x="47" y="40" width="138" height="76" rx="13"/><rect className="node" x="296" y="40" width="138" height="76" rx="13"/><rect className="node" x="47" y="217" width="138" height="76" rx="13"/><rect className="node" x="296" y="217" width="138" height="76" rx="13"/><rect className="core" x="171" y="113" width="138" height="102" rx="18"/><circle className="core-ring" cx="240" cy="151" r="20"/><path className="core-check" d="M230 151l7 7 14-16"/><text className="svg-title" x="116" y="83" textAnchor="middle">OEM KODU</text><text className="svg-sub" x="116" y="99" textAnchor="middle">ORİJİNAL REFERANS</text><text className="svg-title" x="365" y="83" textAnchor="middle">MUADİL</text><text className="svg-sub" x="365" y="99" textAnchor="middle">KATALOG KAYDI</text><text className="svg-title" x="116" y="260" textAnchor="middle">ARAÇ</text><text className="svg-sub" x="116" y="276" textAnchor="middle">ŞASİ / MOTOR</text><text className="svg-title" x="365" y="260" textAnchor="middle">KONTROL</text><text className="svg-sub" x="365" y="276" textAnchor="middle">UYUMLULUK</text><text className="svg-core" x="240" y="190" textAnchor="middle">EŞLEŞME</text></svg><span className="confidence-stamp">PARÇA ATLASI · OE MATCH</span>
+        </div>
+        <div className={`confidence-slide confidence-slide-alt ${confidenceSlide===1?"is-active":""}`} aria-hidden={confidenceSlide!==1}>
+          <div className="confidence-grid"/><svg viewBox="0 0 480 330" role="presentation"><circle cx="240" cy="155" r="105" className="fitment-ring"/><circle cx="240" cy="155" r="76" className="fitment-ring-inner"/><path d="M202 156l26 27 54-62" className="fitment-check"/><path d="M240 25v35M240 250v35M110 155h35M335 155h35" className="fitment-tick"/><rect x="42" y="35" width="112" height="48" rx="10" className="fitment-tag"/><rect x="326" y="35" width="112" height="48" rx="10" className="fitment-tag"/><rect x="42" y="230" width="112" height="48" rx="10" className="fitment-tag"/><rect x="326" y="230" width="112" height="48" rx="10" className="fitment-tag"/><text x="98" y="64" textAnchor="middle" className="fitment-text">ŞASİ</text><text x="382" y="64" textAnchor="middle" className="fitment-text">MOTOR</text><text x="98" y="259" textAnchor="middle" className="fitment-text">OEM</text><text x="382" y="259" textAnchor="middle" className="fitment-text">MUADİL</text></svg><span className="confidence-stamp">PARÇA ATLASI · FITMENT CHECK</span>
+        </div>
+        <div className="confidence-slider-dots" aria-label="Eşleştirme görsel slaytları"><button type="button" className={confidenceSlide===0?"active":""} aria-label="Birinci görsel" onClick={()=>setConfidenceSlide(0)}/><button type="button" className={confidenceSlide===1?"active":""} aria-label="İkinci görsel" onClick={()=>setConfidenceSlide(1)}/></div>
       </div>
     </section>
     <section className="panel" id="arama-paneli">
