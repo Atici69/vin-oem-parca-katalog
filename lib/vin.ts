@@ -95,52 +95,6 @@ export function getWmiVehicleMake(vin: string): string | null {
 export async function decodeVin(input: string): Promise<VehicleDecode> {
   const vin = vinSchema.parse(input);
 
-  // Avrupa üreticilerinin yaygın WMI kodları. Bu eşleme yalnızca üreticiyi
-  // tanımlar; model, motor, donanım veya gerçek montaj ülkesini çözmez.
-  const europeanWmi: Record<string, { make: string; manufacturer: string }> = {
-    VF1: { make: "Renault", manufacturer: "Renault SAS" },
-    VF3: { make: "Peugeot", manufacturer: "Automobiles Peugeot" },
-    VF7: { make: "Citroën", manufacturer: "Automobiles Citroën" },
-    UU1: { make: "Dacia", manufacturer: "Automobile Dacia S.A." },
-    ZFA: { make: "Fiat", manufacturer: "Fiat Auto S.p.A." },
-    ZAR: { make: "Alfa Romeo", manufacturer: "Alfa Romeo S.p.A." },
-    W0L: { make: "Opel", manufacturer: "Opel Automobile GmbH" },
-    WBA: { make: "BMW", manufacturer: "BMW AG" },
-    WBS: { make: "BMW", manufacturer: "BMW M GmbH" },
-    WBY: { make: "BMW", manufacturer: "BMW AG" },
-    WDB: { make: "Mercedes-Benz", manufacturer: "Mercedes-Benz AG" },
-    WDD: { make: "Mercedes-Benz", manufacturer: "Mercedes-Benz AG" },
-    WVW: { make: "Volkswagen", manufacturer: "Volkswagen AG" },
-    WVG: { make: "Volkswagen", manufacturer: "Volkswagen AG" },
-    WV1: { make: "Volkswagen", manufacturer: "Volkswagen AG" },
-    WV2: { make: "Volkswagen", manufacturer: "Volkswagen AG" },
-    WAU: { make: "Audi", manufacturer: "AUDI AG" },
-    WUA: { make: "Audi", manufacturer: "AUDI AG" },
-    TMB: { make: "Škoda", manufacturer: "Škoda Auto a.s." },
-    VSS: { make: "SEAT", manufacturer: "SEAT S.A." },
-    WF0: { make: "Ford", manufacturer: "Ford-Werke GmbH" },
-    YV1: { make: "Volvo", manufacturer: "Volvo Car Corporation" },
-    YV4: { make: "Volvo", manufacturer: "Volvo Car Corporation" },
-    SAJ: { make: "Jaguar", manufacturer: "Jaguar Land Rover Limited" },
-    SAL: { make: "Land Rover", manufacturer: "Jaguar Land Rover Limited" },
-    WP0: { make: "Porsche", manufacturer: "Dr. Ing. h.c. F. Porsche AG" },
-    JTD: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
-    JTE: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
-    JTF: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
-    JTG: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
-    JTH: { make: "Lexus", manufacturer: "Toyota Motor Corporation" },
-    JTJ: { make: "Lexus", manufacturer: "Toyota Motor Corporation" },
-    JTK: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
-    JTL: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
-    JTM: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
-    JTN: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
-    JT8: { make: "Lexus", manufacturer: "Toyota Motor Corporation" },
-    VNK: { make: "Toyota", manufacturer: "Toyota Motor Manufacturing France" },
-    SB1: { make: "Toyota", manufacturer: "Toyota Motor Manufacturing UK" },
-    NMT: { make: "Toyota", manufacturer: "Toyota Motor Manufacturing Turkey" },
-    TMA: { make: "Hyundai", manufacturer: "Hyundai Motor Manufacturing Czech" },
-    U5Y: { make: "Kia", manufacturer: "Kia Slovakia" },
-  };
   const wmi = WMI_MANUFACTURERS[vin.slice(0, 3)];
   if (wmi) {
     return {
