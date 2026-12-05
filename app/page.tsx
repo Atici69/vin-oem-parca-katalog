@@ -100,7 +100,6 @@ export default function Home() {
     finally { setLoading(false); }
   }
 
-  const needsBrand = mode === "analogs" || mode === "vehicles";
   const mainPlaceholder = mode === "vin" ? "17 karakterli VIN numarası" :
     mode === "fitment" ? "plan.parts art_id" :
     mode === "analogs" ? "OEM veya aftermarket parça numarası" :
@@ -148,7 +147,7 @@ export default function Home() {
       <div className="grid">{vehicleFields.map(([label,key])=><div className="field" key={key}><small>{label}</small><strong>{String(vehicle[key] || "Veri yok")}</strong></div>)}</div>
       {vehicle.warnings?.map((warning,i)=><div className="notice" key={i}>{warning}</div>)}
       <p className="hint">Kaynak: {vehicle.source}. Bu VIN çözümü tek başına parça uyumluluğu kanıtı değildir.</p>
-      <div className="actionrow"><button className="secondary" type="button" disabled={loading} onClick={()=>runOem("start")}>VIN'e göre OEM parça ağacını aç · 200 token</button></div>
+      <div className="actionrow"><button className="secondary" type="button" disabled={loading} onClick={()=>runOem("start")}>VIN&apos;e göre OEM parça ağacını aç · 200 token</button></div>
       <div className="hint">OEM VIN kataloğu beta özelliğidir; ilk başarılı oturum 200 token, düğüm yükleme 20 token / düğüm olabilir. Başlatma işlemi manuel yapılır.</div>
     </section>}
     {payload && <section className="result">
@@ -174,7 +173,7 @@ export default function Home() {
           {record.img_url && <a href={String(record.img_url)} target="_blank" rel="noreferrer">Parça görselini aç</a>}
         </article>)}
       </div> : <pre className="json">{pretty(payload)}</pre>}
-      <p className="hint">Katalog eşleşmesi, VIN'e özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
+      <p className="hint">Katalog eşleşmesi, VIN&apos;e özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
     </section>}
     {sessionId && <section className="result">
       <h2>VIN OEM kataloğu · Oturum {sessionId}</h2>
@@ -190,7 +189,7 @@ export default function Home() {
       {sessionState && <><h3>Oturum durumu</h3><pre className="json">{pretty(sessionState)}</pre></>}
       {tree && <><h3>Parça ağacı</h3><pre className="json">{pretty(tree)}</pre></>}
       {oemResults && <><h3>Şema ve OEM parça sonuçları</h3><pre className="json">{pretty(oemResults)}</pre></>}
-      <p className="hint">OEM VIN katalog API'si beta durumundadır. Ağaçta yaprak düğümler yüklenince şema, pozisyon ve OEM numaraları sonuçlarda görünür.</p>
+      <p className="hint">OEM VIN katalog API&apos;si beta durumundadır. Ağaçta yaprak düğümler yüklenince şema, pozisyon ve OEM numaraları sonuçlarda görünür.</p>
     </section>}
     <section className="features">
       <article className="feature"><b>708+ marka</b><p>Aftermarket kataloğunda üretici, model ve K-Type araç araması.</p></article>
