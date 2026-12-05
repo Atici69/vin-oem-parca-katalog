@@ -35,7 +35,11 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error(data.error ?? "Sorgu başarısız.");
       if (mode === "vin") setVehicle(data.vehicle);
-      else setError(data.results?.length ? `${data.results.length} katalog sonucu bulundu.` : "Bu numara için katalog sonucu bulunamadı.");
+      else {
+        const total = (data.results ?? []).reduce((sum: number, item: { count?: number }) => sum + (item.count ?? 0), 0);
+        const sources = (data.results ?? []).map((item: { provider: string; count: number }) => `${item.provider}: ${item.count} kayıt`).join(" · ");
+        setError(total > 0 ? `${total} katalog kaydı bulundu. ${sources}` : (data.providerErrors?.length ? data.providerErrors.map((item: { provider: string; message: string }) => `${item.provider}: ${item.message}`).join(" · ") : "Bu numara için katalog sonucu bulunamadı."));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Bir hata oluştu.");
     } finally { setLoading(false); }
@@ -63,7 +67,7 @@ export default function Home() {
             maxLength={mode === "vin" ? 17 : 40} aria-label="Arama değeri" />
           <button className="primary" disabled={loading || !query.trim()}>{loading ? "Sorgulanıyor..." : "Sorgula"}</button>
         </div>
-        <p className="hint">{mode === "vin" ? "Örnek VIN: 1HGCM82633A004352 · I, O ve Q harfleri VIN içinde kullanılmaz." : "OEM araması sunucu API rotasına bağlı; gerçek sonuç için lisanslı katalog sağlayıcısı gerekir."}</p>
+        <p className="hint">{mode === "vin" ? "Örnek VIN: 1HGCM82633A004352 · I, O ve Q harfleri VIN içinde kullanılmaz." : "OEM araması plan.parts bağlantısı etkinleştirildiğinde gerçek katalog verisi döndürür."}</p>
       </form>
     </section>
     {error && <div className="result"><div className="error">{error}</div></div>}
