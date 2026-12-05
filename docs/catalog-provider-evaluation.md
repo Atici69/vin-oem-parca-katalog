@@ -33,3 +33,9 @@ Uygulama sağlayıcıdan bağımsız CatalogProvider arayüzü kullanır. Sağla
 - [ ] Gerçek TecAlliance adaptörü ve kimlik doğrulama
 - [ ] OE çapraz referans ve araç uyumluluğu
 - [ ] Çizim/görsel lisansının teyidi
+
+## Lisans için kritik not
+
+TecAlliance'ın müşteri sözleşmesi SSS sayfası, satış platformlarında / pazaryerlerinde veri kullanımının mevcut lisansın kapsamına bağlı olduğunu ve platformun önceden TecAlliance ile değerlendirilmesi gerektiğini belirtiyor. Web servis verisini önbelleğe alma da genel ve sınırsız bir hak değil; süre, veri türü ve kullanım amacı sözleşmeye göre sınırlandırılabiliyor. Bu nedenle Parça Atlası'nın herkese açık katalog/arama sitesi olarak işletilmesi ve verinin saklanması için yazılı izin alınmadan canlı entegrasyon açılmayacak.
+
+Kaynak: https://www.tecalliance.net/our-customer-contracts-faqs
