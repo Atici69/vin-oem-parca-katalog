@@ -198,7 +198,7 @@ export default function Home() {
         <div><strong>{Number.isFinite(analogTotal) ? analogTotal.toLocaleString("tr-TR") : "—"} eşleşme</strong><span> · Sayfa {analogCurrentPage} / {analogPages} · {String(analogData.per_page ?? records.length)} kayıt/sayfa</span></div>
         <input aria-label="Bu sayfada filtrele" value={analogFilter} onChange={e=>setAnalogFilter(e.target.value)} placeholder="Bu sayfada marka, numara veya referansa göre filtrele"/>
       </div>}
-      {records.length > 0 ? <div className="grid">
+      {(mode === "analogs" ? visibleAnalogRecords.length > 0 : records.length > 0) ? <div className="grid">
         {(mode === "analogs" ? visibleAnalogRecords : records).map((record,index)=>{
           const articleUrl = typeof record.article_url === "string" ? (record.article_url.startsWith("https://") ? record.article_url : record.article_url.startsWith("/") ? "https://cdn.plan.parts" + record.article_url : "") : "";
           const imageUrl = typeof record.img_url === "string" && record.img_url.startsWith("https://") ? record.img_url : "";
@@ -214,7 +214,7 @@ export default function Home() {
             {(!record.part_name || (String(record.part_name).toLowerCase().includes("dot 4") && String(record.article_nr).toUpperCase().includes("DP"))) && <div className="notice compact">Ürün tipi / referans doğrulanmalı.</div>}
           </article>;
         })}
-      </div> : mode === "analogs" ? <div className="empty-state">{records.length ? "Bu filtreyle eşleşen kayıt yok." : "Sağlayıcı kayıt döndürmedi."}</div> : <pre className="json">{pretty(payload)}</pre>}
+      </div> : mode === "analogs" ? <div className="empty-state">{records.length ? "Bu sayfada filtreyle eşleşen kayıt yok." : "Sağlayıcı kayıt döndürmedi."}</div> : <pre className="json">{pretty(payload)}</pre>}
       {mode === "analogs" && analogPages > 1 && <div className="pagination">
         <button type="button" className="secondary" disabled={loading || analogCurrentPage <= 1} onClick={()=>loadAnalogPage(analogCurrentPage-1)}>← Önceki</button>
         <span>Sayfa <b>{analogCurrentPage}</b> / {analogPages}</span>
