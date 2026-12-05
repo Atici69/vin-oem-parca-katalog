@@ -165,7 +165,7 @@ export default function Home() {
       </div>
       <div className="hint">OEM VIN kataloğu beta özelliğidir; ilk başarılı oturum 200 token, düğüm yükleme 20 token / düğüm olabilir. Başlatma işlemi manuel yapılır.</div>
     </section>}
-    {payload && <section className="result">
+    {payload !== null && <section className="result">
       <h2>{mode === "oem" ? "OEM katalog sonuçları" : mode === "analogs" ? "Muadil / eşdeğer parçalar" : mode === "vehicles" ? "Araç K-Type sonuçları" : mode === "fitment" ? "Araç uyumluluk kayıtları" : "Üretici markaları"}</h2>
       <p className="hint">Sağlayıcı: plan.parts · {String(meta.estimatedCost ?? "Token maliyeti sağlayıcıya bağlı")}</p>
       {mode === "oem" && <p className="hint">{total || total === 0 ? total : "—"} katalog kaydı bildirildi.</p>}
