@@ -1,0 +1,9 @@
+/* Fiyat ve stok katmanı — fiyatlar.csv eşleşmeleri */
+.price-block{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 2px;padding:9px 11px;border:1px solid #e3eaf6;border-radius:10px;background:#f9fbff}
+.price-amount{font:800 15px Manrope,sans-serif;color:#123a86;letter-spacing:-.2px}
+.price-block.unknown .price-amount,.price-block.out .price-amount{color:#8a5a13}
+.price-block.unknown{background:#fffaf1;border-color:#f2e3c6}
+.stock-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid #d6e6dc;background:#eaf7ef;color:#1f7a4c}
+.stock-badge.out{background:#fff5e6;border-color:#f0dfbe;color:#8a5a13}
+.stock-badge.unknown{background:#f1f4f9;border-color:#e3e8f0;color:#7b8494}
+@media(max-width:460px){.price-block{flex-direction:column;align-items:flex-start}}
