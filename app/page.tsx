@@ -158,7 +158,11 @@ export default function Home() {
       <div className="grid">{vehicleFields.map(([label,key])=><div className="field" key={key}><small>{label}</small><strong>{String(vehicle[key] || "Veri yok")}</strong></div>)}</div>
       {vehicle.warnings?.map((warning,i)=><div className="notice" key={i}>{warning}</div>)}
       <p className="hint">Kaynak: {vehicle.source}. Bu VIN çözümü tek başına parça uyumluluğu kanıtı değildir.</p>
-      <div className="actionrow"><button className="secondary" type="button" disabled={loading} onClick={()=>runOem("start")}>VIN&apos;e göre OEM parça ağacını aç · 200 token</button></div>
+      <div className="actionrow">
+        <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("start")}>OEM VIN parça ağacını aç · 200 token</button>
+        <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("vag-vin")}>VAG VIN kataloğu · 50 token</button>
+        <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("toyota-vin")}>Toyota / Lexus VIN kataloğu · 50 token</button>
+      </div>
       <div className="hint">OEM VIN kataloğu beta özelliğidir; ilk başarılı oturum 200 token, düğüm yükleme 20 token / düğüm olabilir. Başlatma işlemi manuel yapılır.</div>
     </section>}
     {payload && <section className="result">
