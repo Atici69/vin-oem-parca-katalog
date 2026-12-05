@@ -236,6 +236,17 @@ export default function Home() {
   }
   async function runSpecificVin(kind: "vag-vin" | "toyota-vin") {
     if (!vehicle) return;
+    const make = (vehicle.make ?? "").trim().toLocaleLowerCase("tr-TR");
+    const vagMakes = ["volkswagen", "vw", "audi", "škoda", "skoda", "seat", "porsche"];
+    const toyotaMakes = ["toyota", "lexus"];
+    if (kind === "vag-vin" && !vagMakes.includes(make)) {
+      setError("VAG şasi kataloğu yalnızca Volkswagen, Audi, Škoda, SEAT ve Porsche araçları içindir.");
+      return;
+    }
+    if (kind === "toyota-vin" && !toyotaMakes.includes(make)) {
+      setError("Toyota / Lexus şasi kataloğu yalnızca Toyota ve Lexus araçları içindir.");
+      return;
+    }
     setLoading(true); setError(""); setBrandVinData(null);
     try {
       const data = await api("/api/catalog?op=" + kind + "&vin=" + encodeURIComponent(vehicle.vin));
@@ -403,8 +414,8 @@ export default function Home() {
       {vehicle.make && vehicle.model ? <>
         <div className="actionrow">
           <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("start")}>OEM şasi numarası parça ağacını aç · 200 token</button>
-          <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("vag-vin")}>VAG şasi numarası kataloğu · 50 token</button>
-          <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("toyota-vin")}>Toyota / Lexus şasi numarası kataloğu · 50 token</button>
+          {["volkswagen", "vw", "audi", "škoda", "skoda", "seat", "porsche"].includes((vehicle.make ?? "").trim().toLocaleLowerCase("tr-TR")) && <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("vag-vin")}>VAG şasi numarası kataloğu · 50 token</button>}
+          {["toyota", "lexus"].includes((vehicle.make ?? "").trim().toLocaleLowerCase("tr-TR")) && <button className="secondary" type="button" disabled={loading} onClick={()=>runSpecificVin("toyota-vin")}>Toyota / Lexus şasi numarası kataloğu · 50 token</button>}
         </div>
         <div className="hint">OEM şasi numarası kataloğu beta özelliğidir; ilk başarılı oturum 200 token, düğüm yükleme 20 token / düğüm olabilir. Başlatma işlemi manuel yapılır.</div>
       </> : <div className="notice">
