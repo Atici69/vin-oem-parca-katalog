@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 import { catalogRequest } from "@/lib/catalog/provider";
+import { emshcloudConfigured, searchEmshcloudAnalogs } from "@/lib/catalog/emshcloud";
 import { getWmiVehicleMake } from "@/lib/vin";
 
 export const runtime = "nodejs";
@@ -52,6 +53,27 @@ export async function GET(request: NextRequest) {
       case "analogs": {
         if (!input.article || !input.brand) {
           return NextResponse.json({ ok: false, error: "Muadil araması için parça numarası ve araç/üretici markası gerekli." }, { status: 400 });
+        }
+        // Muadil/parça zinciri emshcloud'dan gelir; anahtar yoksa plan.parts kullanılır.
+        if (emshcloudConfigured()) {
+          const result = await searchEmshcloudAnalogs(input.article, input.brand);
+          return NextResponse.json({
+            ok: true,
+            operation: "analogs",
+            provider: "emshcloud",
+            estimatedCost: `${result.cost} kredi`,
+            remainingRequests: result.remaining,
+            data: {
+              success: true,
+              data: {
+                total: result.rows.length,
+                page: 1,
+                pages: 1,
+                per_page: result.rows.length,
+                results: result.rows,
+              },
+            },
+          }, { status: 200 });
         }
         const p = new URLSearchParams({ article: input.article, brand: input.brand, page: String(input.page), per_page: "100", lang: "en" });
         path = `/aftermarket/analogs?${p}`; cost = "2 tokens"; break;

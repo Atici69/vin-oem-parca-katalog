@@ -4,7 +4,7 @@ Bağımsız otomotiv parça araştırma uygulaması. Rafımda ve Araç Teşhis P
 
 ## Aktif entegrasyonlar
 
-- **Parça kaynağı (emshcloud):** `EMSHCLOUD_API_KEY` tanımlıysa OEM ve parça numarası aramaları emshcloud Katalog API'sinden (`/v1/oem`, `/v1/ara`) yapılır. emshcloud yanıtı fiyat/stok içermez; fiyat ve stok `fiyatlar.csv` listesinden eşleştirilir. Anahtar yoksa plan.parts yedeği kullanılır.
+- **Parça kaynağı (emshcloud):** `EMSHCLOUD_API_KEY` tanımlıysa OEM araması (`/v1/oem`), parça numarası araması (`/v1/ara`) ve muadil parça araması emshcloud Katalog API'sinden yapılır. Muadil araması önce numarayı OEM olarak dener, sonuç yoksa parçayı bulup `/v1/parca-muadil` eskiyen/yeni zincirini getirir. emshcloud yanıtı fiyat/stok içermez; fiyat ve stok `fiyatlar.csv` listesinden eşleştirilir. Anahtar yoksa plan.parts yedeği kullanılır.
 
 - **VIN çözümleme:** NHTSA vPIC (`GET /api/vin?vin=...`).
 Ücretsizdir; ABD pazarı ve üretici bildirimi kapsamı nedeniyle tüm dünya araçlarında aynı ayrıntı beklenmemelidir.
