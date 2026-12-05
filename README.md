@@ -1,26 +1,27 @@
-# VIN / OEM Parça Kataloğu
+# VIN / OEM Parça Kataloğu — Parça Atlası
 
 VIN çözümleme, OEM parça arama, aftermarket muadil eşleştirme, araç uyumluluğu ve patlatılmış parça şemaları için bağımsız proje.
 
 ## Mevcut uygulama
-
 - Next.js + TypeScript web uygulaması
 - VIN biçim kontrolü (17 karakter; I/O/Q hariç)
-- NHTSA vPIC üzerinden gerçek VIN çözümleme: `GET /api/vin?vin=...`
-- OEM / üretici numarası araması için sunucu rotası: `GET /api/parts?type=oe&query=...`
-- Sağlayıcı bağımsız katalog adaptör sözleşmesi: `lib/catalog/provider.ts`
+- NHTSA vPIC üzerinden temel VIN çözümleme: `GET /api/vin?vin=...`
+- plan.parts gerçek OEM / üretici parça numarası araması: `GET /api/parts?type=oe&query=...`
+- Sağlayıcı hatalarını ve ham katalog verisini kaynağıyla döndüren sunucu API rotası
 - Türkçe arayüz
 
-> OEM API rotası ve adaptör sözleşmesi hazırdır; gerçek katalog sağlayıcısı henüz bağlanmamıştır. Sağlayıcı tanımlı değilse API 503 döndürür. Uydurma parça eşleşmesi gösterilmez.
+## plan.parts bağlantısını etkinleştirme
+1. https://plan.parts/ adresinden hesap açın ve API anahtarını alın.
+2. Dağıtım ortamınızın sunucu Environment Variables bölümüne `PLAN_PARTS_API_KEY` ekleyin.
+3. Yeniden dağıtım yapın.
+4. `/api/parts?type=oe&query=58101-1RA00` ile test edin.
 
-## Veri kaynağı durumu
+API anahtarı istemci tarafına konmaz ve Git'e commit edilmez. plan.parts token bazlı ücretlendirilir; ücretsiz kayıt kredisi tek seferliktir ve sorgular token tüketebilir.
 
-NHTSA vPIC ücretsiz temel VIN çözümleme kaynağıdır; tüm Avrupa/Türkiye araçlarında aynı kapsamı garanti etmez ve OEM parça kataloğu değildir.
-
-TecAlliance / TecDoc resmî OneDB API dokümantasyonunda VIN/araç, OE numarası, parça numarası ve araç-parça bağlantısı sorgularını açıklıyor. API erişimi müşteri hesabı gerektirir. Fiyat, Türkiye kapsamı, veri gösterim ve saklama lisansı, çizim hakları ve sorgu kotası teyit edilmeden entegrasyon tamamlanmış sayılmaz. Ayrıntı: `docs/catalog-provider-evaluation.md`.
+## Diğer kataloglar
+SoloCatalog, FAPI Catalog, Auto Sota ve TecAlliance değerlendirmeleri, entegrasyon engelleri ve sonraki adımlar `docs/catalog-provider-evaluation.md` dosyasındadır. Tam istek/yanıt şeması ve veri kullanım izni doğrulanmayan kaynaklar otomatik olarak devreye alınmaz.
 
 ## Yerel çalıştırma
-
 Gereksinim: Node.js 22 veya üzeri.
 
 ```bash
@@ -30,17 +31,8 @@ npm run dev
 
 Ardından http://localhost:3000 adresini açın.
 
-## Güvenlik ve doğruluk
-
-- API anahtarlarını yalnızca sunucu ortam değişkenlerinde tutun; Git'e veya istemci koduna eklemeyin.
-- `.env.example` yalnızca şablondur, gerçek sırları içermez.
-- OEM, muadil, uyumluluk ve çizim sonuçları kaynak ve lisans doğrulaması olmadan sunulmaz.
-
-## Yol haritası
-
-1. VIN decoder adaptörleri ve normalize araç kimliği
-2. TecAlliance erişim/kapsam teyidi ve gerçek adaptör
-3. OEM numarası arama ve çapraz referans
-4. Motor/şasi/üretim tarihi bazlı araç uyumluluğu
-5. Patlatılmış parça çizimleri ve parça konumları
-6. Yönetim paneli, önbellek, sorgu kotası ve denetim kayıtları
+## Veri doğruluğu ve güvenlik
+- API anahtarlarını yalnızca sunucu ortam değişkenlerinde tutun.
+- OEM, muadil, uyumluluk ve çizim sonuçları kaynak bilgisiyle sunulur.
+- Bir parça arama sonucu tek başına belirli bir VIN'e uyumluluğu kanıtlamaz.
+- Lisans ve son kullanıcıya gösterim hakları teyit edilmeden katalog verisi kalıcı olarak kopyalanmaz.
