@@ -1,0 +1,31 @@
+type="button" className={confidenceSlide===0?"active":""} aria-label="Birinci görsel" onClick={()=>setConfidenceSlide(0)}/><button type="button" className={confidenceSlide===1?"active":""} aria-label="İkinci görsel" onClick={()=>setConfidenceSlide(1)}/></div>
+      </div>
+      <div className="confidence-index"><b>02</b><span>OE MATCH</span><i/></div>
+    </section>
+    <section className="search-panel" id="arama-paneli">
+      <div className="section-head"><span className="section-no">03</span><h2>Parça arama ve uyumluluk</h2><p>Şasi, OEM numarası, muadil parça ve araç kataloğu modlarıyla tek yerden arama yapın. Sonuçlarda katalog ID, fiyat ve stok bilgisi birlikte gösterilir.</p></div>
+      <div className="mode-tabs" role="tablist">
+        {Object.entries(labels).map(([key,label])=><button key={key} className={mode===key?"active":""} role="tab" aria-selected={mode===key} onClick={()=>{setMode(key as Mode);resetResults();}}>{label}</button>)}
+      </div>
+      <form className="search-box" onSubmit={submit}>
+        <div className="field-group">
+          <label htmlFor="search-query">Arama terimi</label>
+          <input id="search-query" value={query} onChange={e=>setQuery(e.target.value)} placeholder={mainPlaceholder} autoCapitalize="characters" spellCheck={false} />
+        </div>
+        {mode === "analogs" && <div className="field-group"><label htmlFor="brand">Araç / parça markası</label><input id="brand" value={brand} onChange={e=>setBrand(e.target.value)} placeholder="VW, BOSCH, MANN..."/></div>}
+        {mode === "vehicles" && <>
+          <div className="field-group"><label htmlFor="brand">Marka</label><input id="brand" value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Volkswagen, Toyota..."/></div>
+          <div className="field-group"><label htmlFor="model">Model</label><input id="model" value={model} onChange={e=>setModel(e.target.value)} placeholder="Golf, Corolla..."/></div>
+          <div className="field-group"><label htmlFor="year">Yıl</label><input id="year" value={year} onChange={e=>setYear(e.target.value)} placeholder="2012"/></div>
+        </>}
+        <button className="search-submit" disabled={loading}>{loading?"Sorgulanıyor...":"Ara"}</button>
+      </form>
+      {error && <div className="error-box">{error}</div>}
+      {vehicle && <section className="vehicle-card" aria-label="Çözümlenen araç"><h3>Çözümlenen araç</h3><div className="vehicle-grid">{vehicleFields.map(([label,key])=>vehicle[key]&&<div key={key}><span>{label}</span><strong>{vehicle[key]}</strong></div>)}</div><div className="vehicle-actions"><button onClick={()=>runSpecificVin("vag-vin")} disabled={loading || !["volkswagen","vw","audi","škoda","skoda","seat","porsche"].includes((vehicle.make ?? "").trim().toLocaleLowerCase("tr-TR"))}>VAG OEM şasi sorgusu</button><button onClick={()=>runSpecificVin("toyota-vin")} disabled={loading || !["toyota","lexus"].includes((vehicle.make ?? "").trim().toLocaleLowerCase("tr-TR"))}>Toyota / Lexus OEM şasi sorgusu</button></div></section>}
+      {mode === "vehicles" && <section className="vehicle-catalog" aria-label="Araç kataloğu seçimi"><h3>emshcloud araç kataloğu</h3><p className="muted">Marka → model → motor seçerek aracınıza uyan parçaları getirin. Anahtar tanımlanmamışsa metin araması kullanılır.</p><div className="catalog-selects">
+        <div className="field-group"><label htmlFor="vb">Marka</label><select id="vb" value={selectedBrandId ?? ""} disabled={vehicleBrandsLoading} onChange={e=>{const v=e.target.value?Number(e.target.value):null;setSelectedBrandId(v);setVehicleModels([]);setSelectedModelId(null);setVehicleMotors([]);setSelectedMotor(null);resetResults();}}><option value="">{vehicleBrandsLoading?"Yükleniyor...":"Marka seçin"}</option>{vehicleBrands.map(b=><option key={Number(b.id)} value={Number(b.id)}>{String(b.ad ?? b.id)}{b.uyan_parca_sayisi!=null?` (${b.uyan_parca_sayisi})`:""}</option>)}</select></div>
+        <div className="field-group"><label htmlFor="vm">Model</label><select id="vm" value={selectedModelId ?? ""} disabled={!selectedBrandId||vehicleModelsLoading} onChange={e=>{const v=e.target.value?Number(e.target.value):null;setSelectedModelId(v);setVehicleMotors([]);setSelectedMotor(null);resetResults();}}><option value="">{vehicleModelsLoading?"Yükleniyor...":"Model seçin"}</option>{vehicleModels.map(m=><option key={Number(m.id)} value={Number(m.id)}>{String(m.tam_ad ?? m.ad ?? m.id)}{m.uyan_parca_sayisi!=null?` (${m.uyan_parca_sayisi})`:""}</option>)}</select></div>
+        <div className="field-group"><label htmlFor="vmo">Motor / tip</label><select id="vmo" value={selectedMotor?JSON.stringify(selectedMotor):""} disabled={!selectedModelId||vehicleMotorsLoading} onChange={e=>{try{setSelectedMotor(e.target.value?JSON.parse(e.target.value):null);}catch{setSelectedMotor(null);}resetResults();}}><option value="">{vehicleMotorsLoading?"Yükleniyor...":"Motor seçin"}</option>{vehicleMotors.map(m=><option key={String(m.ktype)+String(m.tip)} value={JSON.stringify(m)}>{String(m.ad ?? m.motor_kodu ?? m.tip ?? "Motor")}{m.hacim_cc!=null?` · ${m.hacim_cc}cc`:""}{m.guc_hp!=null?` · ${m.guc_hp}hp`:""}</option>)}</select></div>
+        <button className="search-submit" disabled={!selectedMotor||loading} onClick={()=>loadVehicleParts(1)}>{loading?"Yükleniyor...":"Parçaları getir"}</button>
+      </div></section>}
+      {payload && mode === "vehicles" && selectedMotor && <section className="result-section" aria-label="Araç parçaları sonuçları"><div className="result-head"><h3>Araç parçaları</h3><span>{records.length} kayıt</span></div><div className="table-wrap"><table><thead><tr><th>Üretici</th><th>Parça numarası</th><th>Parça adı</th><th>Tür</th><th>Fiyat (TL)</th><th>Stok</th></tr></thead><tbody>{records.map((record,index)=>{const entry=priceForRecord(priceIndex,record);return<tr key={index}><td>{String(record.brand ?? "-")}</td><td>{String(record.article_nr ?? "-")}</td><td>{inferredPartName(record)}</td><td>{inferPartCategory(record)}</td><td>{entry&&entry.price!=null?entry.price.toFixed(2):"Fiyat için sor"}</td><td>{entry&&entry.price!=null?(entry.stock>0?`Stokta (${entry.stock})`:"Siparişle"):"-"}</td></tr>;})}</tbody></table></div></section>}
