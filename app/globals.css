@@ -95,3 +95,28 @@ body{background:#f3f6f7;color:var(--ink)}
 .result{border-radius:15px}
 @media(max-width:900px){.shell{padding:18px 22px 55px}.topnav{gap:15px;margin-right:15px}.hero{padding:40px 4%;gap:12px}.art-core{width:min(100%,290px)}.art-orbit.orbit-one{width:320px;height:210px}.art-orbit.orbit-two{width:350px;height:235px}}
 @media(max-width:680px){.shell{padding:14px 13px 42px}.topbar{margin-bottom:15px;flex-wrap:wrap}.topnav{order:3;width:100%;margin:5px 0 0;justify-content:space-between}.topnav a{font-size:10px}.top-cta{padding:11px 12px;font-size:11px}.hero{grid-template-columns:1fr;gap:0;padding:34px 23px 27px;min-height:0}.hero h1{font-size:clamp(37px,10vw,52px);letter-spacing:-1.8px}.hero-art{min-height:280px;margin-top:16px}.art-core{width:245px}.art-orbit.orbit-one{width:290px;height:185px}.art-orbit.orbit-two{width:315px;height:205px}.label-top{right:2px;top:7px}.label-bottom{left:0;bottom:8px}.art-coordinate{bottom:-8px}.hero-index{display:none}.hero-proof{font-size:9px;flex-wrap:wrap}.panel{padding:15px}.features{grid-template-columns:1fr}.hero-secondary{flex:1;text-align:center}}
+
+
+/* Araç seçimi ve katalog gezinme şeridi */
+.maker-rail{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-x:auto;padding:4px 1px 17px;margin-bottom:18px;border-bottom:1px solid #e1e8e9;scrollbar-width:thin}
+.maker-label{flex:0 0 auto;color:#82909a;font-size:9px;font-weight:800;letter-spacing:1.3px;margin-right:8px}
+.maker-rail button{flex:0 0 auto;border:1px solid #e1e8e9;background:#fff;color:#31495a;border-radius:8px;padding:9px 11px;font-size:10px;font-weight:800;letter-spacing:.25px;transition:.18s}
+.maker-rail button:hover{border-color:#16818a;color:#126c75;background:#edf7f6}
+.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:1px 2px 17px;margin-bottom:17px;border-bottom:1px solid #edf0f2}
+.panel-kicker{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#d56a2d}
+.panel-heading h2{font:800 20px Manrope,sans-serif;letter-spacing:-.5px;color:#173746;margin:5px 0 4px}
+.panel-heading p{font-size:12px;color:#71808c;margin:0;line-height:1.6}
+.panel-mark{flex:0 0 auto;color:#98a4ad;font:700 9px ui-monospace,monospace;letter-spacing:1px;padding-top:5px}
+.tabs{border:1px solid #e5ebec;border-radius:11px;padding:5px;margin:0 0 18px;background:#f7f9f9}
+.tab{border-radius:8px}
+.tab.active{background:#fff;color:#126c75;box-shadow:0 2px 7px #153c4b12}
+.category-hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 0}
+.category-hub button{display:flex;align-items:center;gap:11px;min-width:0;text-align:left;padding:14px 13px;border:1px solid #e1e8e9;border-radius:12px;background:#fff;color:#183746;transition:.18s}
+.category-hub button:hover{transform:translateY(-2px);border-color:#b8d6d5;box-shadow:0 8px 20px #123e4a0d}
+.hub-icon{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border-radius:9px;background:#fff0e7;color:#e66f2e;font-size:20px;font-weight:700}
+.category-hub button>span:nth-child(2){display:flex;flex-direction:column;gap:4px;min-width:0}
+.category-hub b{font:800 11px Manrope,sans-serif;color:#1b4651}
+.category-hub small{font-size:9px;color:#82909a;line-height:1.4}
+.category-hub i{margin-left:auto;color:#d87337;font-style:normal;font-size:17px}
+@media(max-width:850px){.category-hub{grid-template-columns:repeat(2,minmax(0,1fr))}.maker-rail{justify-content:flex-start}}
+@media(max-width:600px){.panel-heading{gap:8px}.panel-heading h2{font-size:17px}.panel-mark{display:none}.category-hub{grid-template-columns:1fr}.category-hub button{padding:12px}.maker-label{display:none}}
