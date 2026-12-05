@@ -21,6 +21,20 @@ export async function GET(request: NextRequest) {
     const input = querySchema.parse(Object.fromEntries(request.nextUrl.searchParams));
     let path = "";
     let cost = "";
+    if (input.op === "vag-vin" && input.vin) {
+      const wmi = input.vin.slice(0, 3);
+      const allowed = ["WVW", "WVG", "WV1", "WV2", "WAU", "WUA", "TMB", "VSS", "WP0"];
+      if (!allowed.includes(wmi)) {
+        return NextResponse.json({ ok: false, error: "VAG şasi kataloğu için Volkswagen Grubu / Porsche üretici kodu gerekli. Bu VIN için ücretli sorgu gönderilmedi." }, { status: 400 });
+      }
+    }
+    if (input.op === "toyota-vin" && input.vin) {
+      const wmi = input.vin.slice(0, 3);
+      const allowed = ["JTD", "JTE", "JTF", "JTG", "JTH", "JTK", "JTL", "JTM", "JTN", "JTJ", "JT8", "JT1", "JT2", "JT3", "JT4", "JT5", "JT6", "VNK", "SB1", "NMT"];
+      if (!allowed.includes(wmi)) {
+        return NextResponse.json({ ok: false, error: "Toyota / Lexus şasi kataloğu için tanınan Toyota üretici kodu gerekli. Bu VIN için ücretli sorgu gönderilmedi." }, { status: 400 });
+      }
+    }
     switch (input.op) {
       case "brands":
         path = "/aftermarket/catalog/brands"; cost = "1 token"; break;
