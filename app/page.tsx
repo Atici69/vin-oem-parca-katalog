@@ -23,16 +23,31 @@ const vehicleFields: Array<[string, keyof Vehicle]> = [
 function obj(value: unknown): AnyRecord { return value && typeof value === "object" ? value as AnyRecord : {}; }
 function list(value: unknown): AnyRecord[] { return Array.isArray(value) ? value.map(obj) : []; }
 function normalizePartText(value: unknown): string {
-  return String(value ?? "").toLocaleLowerCase("tr-TR").replace(/[\\s.\\-_]/g, "").replace(/[^a-z0-9ğüşöçıİ]/gi, "");
+  return String(value ?? "").toLocaleLowerCase("tr-TR").replace(/[\\s._-]/g, "").replace(/[^a-z0-9ğüşöçıİ]/gi, "");
+}
+function knownOemPart(record: AnyRecord): { category: string; name: string } | null {
+  const refs = [
+    ...(Array.isArray(record.matched_oems) ? record.matched_oems : []),
+    record.matched_oem,
+  ].map(normalizePartText);
+  // Local reference knowledge: VW group 1J0 698 151 B is a front brake-pad set.
+  if (refs.includes("1j0698151b")) return { category: "Fren", name: "Fren balatası" };
+  return null;
 }
 function inferPartCategory(record: AnyRecord): string {
   const text = [record.part_name, record.description, record.category, record.part_type].filter(Boolean).join(" ").toLocaleLowerCase("tr-TR");
-  if (!text.trim()) return "Belirsiz";
   if (/balata|fren|brake|disk|kaliper|kampana/.test(text)) return "Fren";
   if (/filtre|filter/.test(text)) return "Filtre";
   if (/yağ|motor|piston|conta|krank|triger|zincir/.test(text)) return "Motor";
   if (/amortisör|süspansiyon|salıncak|rot başı|direksiyon/.test(text)) return "Süspansiyon";
-  return "Diğer açıklamalı";
+  if (text.trim()) return "Diğer açıklamalı";
+  return knownOemPart(record)?.category ?? "Belirsiz";
+}
+function inferredPartName(record: AnyRecord): string {
+  const supplied = String(record.part_name ?? "").trim();
+  if (supplied) return supplied;
+  const known = knownOemPart(record);
+  return known ? known.name + " muadili (OEM referansından)" : "Ürün adı katalogda belirtilmemiş";
 }
 function nestedRows(value: unknown): AnyRecord[] {
   const root = obj(value);
@@ -274,7 +289,7 @@ export default function Home() {
           return <article className="field analog-card" key={String(record.art_id ?? (String(record.brand ?? "brand") + "-" + String(record.article_nr ?? index) + "-" + index))}>
             <div className="analog-card-top"><small>{String(record.brand ?? "Üretici")}</small><span className="match-tag">{partCategory === "Belirsiz" ? "Türü belirsiz" : partCategory}</span></div>
             <strong className="analog-number">{String(record.article_nr ?? "Parça numarası yok")}</strong>
-            <div className="analog-name">{record.part_name != null && String(record.part_name).trim() ? String(record.part_name) : "Ürün adı katalogda belirtilmemiş"}</div>
+            <div className="analog-name">{inferredPartName(record)}</div>
             {matched.length > 0 && <div className="analog-meta"><span>Referans OEM</span><b>{matched.join(", ")}</b></div>}
             {record.sup_id != null && <div className="analog-meta"><span>Sağlayıcı ID</span><b>{String(record.sup_id)}</b></div>}
             {Number(record.art_id) > 0 && <button type="button" className="secondary fitment-action" disabled={articleDetailLoadingId === Number(record.art_id)} onClick={()=>void loadArticleDetail(record)}>{articleDetailLoadingId === Number(record.art_id) ? "Detaylar yükleniyor..." : "Ürün detayları ve teknik özellikler · 2 token"}</button>}
