@@ -286,7 +286,7 @@ export default function Home() {
       <nav className="topnav" aria-label="Ana menü">
         <a href="#arama-paneli">Parça arama</a><a href="#ozellikler">Katalog kapsamı</a><a href="#kaynak-notu">Veri yaklaşımı</a>
       </nav>
-      <a className="top-cta" href="#arama-paneli">Şasi numarasıyla bul <span>↗</span></a>
+      <a className="top-cta" href="#arama-paneli" onClick={()=>setMode("vin")}>Şasi numarasıyla bul <span>↗</span></a>
     </header>
     <section className="maker-rail" aria-label="Örnek araç üreticileri">
       <span className="maker-label">ARAÇ MARKALARI</span>
@@ -297,7 +297,7 @@ export default function Home() {
         <div className="eyebrow"><span/> OTOMOTİV PARÇA KEŞİF PLATFORMU</div>
         <h1>Aracınızı tanıyın.<br/><em>Doğru parçaya</em> ulaşın.</h1>
         <p className="sub">Şasi numarasından araç bilgilerini çözümleyin; OEM numarası, muadil seçenekler ve katalog uyumluluğunu tek yerde araştırın.</p>
-        <div className="hero-actions"><a className="hero-primary" href="#arama-paneli">Şasi numarasıyla başla <span>→</span></a><a className="hero-secondary" href="#arama-paneli">Parça numarası ara</a></div>
+        <div className="hero-actions"><a className="hero-primary" href="#arama-paneli" onClick={()=>setMode("vin")}>Şasi numarasıyla başla <span>→</span></a><a className="hero-secondary" href="#arama-paneli" onClick={()=>setMode("oem")}>Parça numarası ara</a></div>
         <div className="hero-proof"><span>●</span> Kaynak bilgisi görünür <i/> <span>●</span> Uyumluluk ayrı doğrulanır</div>
       </div>
       <div className="hero-art" aria-hidden="true">
@@ -450,7 +450,7 @@ export default function Home() {
     </section>}
     {brandVinData !== null && <section className="result"><h2>Markaya özel OEM şasi numarası yanıtı</h2><pre className="json">{pretty(brandVinData)}</pre><p className="hint">Yalnızca ilgili OEM kataloğunda tanımlı marka ve araçlarda veri döner.</p></section>}
     {sessionId && <section className="result">
-      <h2>Şasi No OEM kataloğu · Oturum {sessionId}</h2>
+      <h2>Şasi numarası OEM kataloğu · Oturum {sessionId}</h2>
       <div className="actionrow">
         <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("state")}>Oturum durumunu getir</button>
         <button className="secondary" type="button" disabled={loading} onClick={()=>runOem("tree")}>Parça ağacını getir</button>
