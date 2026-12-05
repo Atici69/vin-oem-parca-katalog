@@ -11,8 +11,8 @@ type Vehicle = {
 type AnyRecord = Record<string, unknown>;
 type Mode = "vin" | "oem" | "analogs" | "vehicles" | "fitment" | "brands";
 const labels: Record<Mode, string> = {
-  vin: "Şasi No ile araç bul", oem: "OEM parça ara", analogs: "Muadil / eşdeğer bul",
-  vehicles: "Marka-model seç", fitment: "Parça uyumluluğu", brands: "Marka kataloğu",
+  vin: "Şasi No ile ara", oem: "OEM numarasıyla ara", analogs: "Muadil parça bul",
+  vehicles: "Araç kataloğu", fitment: "Parça uyumluluğu", brands: "Üretici markaları",
 };
 const vehicleFields: Array<[string, keyof Vehicle]> = [
   ["Marka", "make"], ["Model", "model"], ["Model yılı", "modelYear"], ["Donanım", "trim"],
@@ -288,6 +288,10 @@ export default function Home() {
       </nav>
       <a className="top-cta" href="#arama-paneli">Şasi numarasıyla bul <span>↗</span></a>
     </header>
+    <section className="maker-rail" aria-label="Örnek araç üreticileri">
+      <span className="maker-label">ARAÇ MARKALARI</span>
+      {["AUDI","BMW","MERCEDES-BENZ","VOLKSWAGEN","TOYOTA","FORD","HYUNDAI","RENAULT","FIAT","HONDA"].map(name=><button key={name} type="button" onClick={()=>{setMode("vehicles");setBrand(name);document.getElementById("arama-paneli")?.scrollIntoView({behavior:"smooth"});}}>{name}</button>)}
+    </section>
     <section className="hero">
       <div className="hero-copy">
         <div className="eyebrow"><span/> OTOMOTİV PARÇA KEŞİF PLATFORMU</div>
@@ -309,6 +313,7 @@ export default function Home() {
       <div className="hero-index"><b>01</b><span>PARÇA ATLASI</span><i/></div>
     </section>
     <section className="panel" id="arama-paneli">
+      <div className="panel-heading"><div><span className="panel-kicker">ARACINIZI TANIYALIM</span><h2>Aracınızı seçin, parçanızı araştırın</h2><p>Marka ve model kataloğundan ilerleyin ya da şasi numaranızla araç bilgilerini çözümleyin.</p></div><span className="panel-mark">01 / ARAMA</span></div>
       <div className="tabs">
         {(Object.keys(labels) as Mode[]).map(key => <button type="button" key={key} className={`tab ${mode === key ? "active" : ""}`} onClick={() => {setMode(key);setBrand("");setModel("");setYear("");resetResults();}}>{labels[key]}</button>)}
       </div>
@@ -431,6 +436,12 @@ export default function Home() {
       {oemResults !== null && <><h3>Şema ve OEM parça sonuçları</h3><pre className="json">{pretty(oemResults)}</pre></>}
       <p className="hint">OEM şasi numarası katalog API&apos;si beta durumundadır. Ağaçta yaprak düğümler yüklenince şema, pozisyon ve OEM numaraları sonuçlarda görünür.</p>
     </section>}
+    <section className="category-hub" aria-label="Parça araştırma bölümleri">
+      <button type="button" onClick={()=>{setMode("analogs");document.getElementById("arama-paneli")?.scrollIntoView({behavior:"smooth"});}}><span className="hub-icon">▦</span><span><b>Muadil Parçalar</b><small>OEM referansından eşdeğer numaralara</small></span><i>↗</i></button>
+      <button type="button" onClick={()=>{setMode("oem");document.getElementById("arama-paneli")?.scrollIntoView({behavior:"smooth"});}}><span className="hub-icon">⌕</span><span><b>OEM Parça Numaraları</b><small>Orijinal parça numarası araştırması</small></span><i>↗</i></button>
+      <button type="button" onClick={()=>{setMode("fitment");document.getElementById("arama-paneli")?.scrollIntoView({behavior:"smooth"});}}><span className="hub-icon">◎</span><span><b>Araç Uyumluluğu</b><small>Katalogdaki araç uygulamalarını inceleyin</small></span><i>↗</i></button>
+      <button type="button" onClick={()=>{setMode("brands");document.getElementById("arama-paneli")?.scrollIntoView({behavior:"smooth"});}}><span className="hub-icon">⌘</span><span><b>Marka Kataloğu</b><small>Üretici listesine göz atın</small></span><i>↗</i></button>
+    </section>
     <section className="features" id="ozellikler">
       <article className="feature"><b>708+ marka</b><p>Aftermarket kataloğunda üretici, model ve K-Type araç araması.</p></article>
       <article className="feature"><b>OEM ve muadil</b><p>OEM referanslarından eşdeğer satış sonrası parça numaralarına geçiş.</p></article>
