@@ -169,7 +169,6 @@ export default function Home() {
     const heroTimer = window.setInterval(() => setHeroSlide(value => (value + 1) % 2), 5000);
     const confidenceTimer = window.setInterval(() => setConfidenceSlide(value => (value + 1) % 2), 5600);
     return () => { window.clearInterval(heroTimer); window.clearInterval(confidenceTimer); };
-  === chunks/page.tsx.002 ===
 }, []);
   useEffect(() => {
     let active = true;
