@@ -22,6 +22,18 @@ const vehicleFields: Array<[string, keyof Vehicle]> = [
 ];
 function obj(value: unknown): AnyRecord { return value && typeof value === "object" ? value as AnyRecord : {}; }
 function list(value: unknown): AnyRecord[] { return Array.isArray(value) ? value.map(obj) : []; }
+function normalizePartText(value: unknown): string {
+  return String(value ?? "").toLocaleLowerCase("tr-TR").replace(/[\\s.\\-_]/g, "").replace(/[^a-z0-9ğüşöçıİ]/gi, "");
+}
+function inferPartCategory(record: AnyRecord): string {
+  const text = [record.part_name, record.description, record.category, record.part_type].filter(Boolean).join(" ").toLocaleLowerCase("tr-TR");
+  if (!text.trim()) return "Belirsiz";
+  if (/balata|fren|brake|disk|kaliper|kampana/.test(text)) return "Fren";
+  if (/filtre|filter/.test(text)) return "Filtre";
+  if (/yağ|motor|piston|conta|krank|triger|zincir/.test(text)) return "Motor";
+  if (/amortisör|süspansiyon|salıncak|rot başı|direksiyon/.test(text)) return "Süspansiyon";
+  return "Diğer açıklamalı";
+}
 function nestedRows(value: unknown): AnyRecord[] {
   const root = obj(value);
   const data = obj(root.data);
@@ -58,6 +70,7 @@ export default function Home() {
   const [brandVinData, setBrandVinData] = useState<unknown>(null);
   const [analogPage, setAnalogPage] = useState(1);
   const [analogFilter, setAnalogFilter] = useState("");
+  const [analogCategory, setAnalogCategory] = useState("Tümü");
   const [fitmentPayload, setFitmentPayload] = useState<unknown>(null);
   const [fitmentArticle, setFitmentArticle] = useState<AnyRecord | null>(null);
   const [fitmentLoadingId, setFitmentLoadingId] = useState<number | null>(null);
@@ -75,7 +88,7 @@ export default function Home() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (mode === "analogs" && !brand.trim()) { setError("Muadil araması için marka gerekli. OEM numarası için araç markasını (örn. VW), aftermarket numarası için parça üreticisini (örn. BOSCH) girin."); return; }
-    resetResults(); setAnalogPage(1); setAnalogFilter(""); setLoading(true);
+    resetResults(); setAnalogPage(1); setAnalogFilter(""); setAnalogCategory("Tümü"); setLoading(true);
     try {
       if (mode === "vin") {
         const data = await api(`/api/vin?vin=${encodeURIComponent(query)}`);
@@ -116,7 +129,7 @@ export default function Home() {
     try {
       const p = new URLSearchParams({ op: "analogs", article: query.trim(), brand: brand.trim(), page: String(nextPage) });
       const data = await api("/api/catalog?" + p.toString());
-      setPayload(data); setAnalogPage(nextPage);
+      setPayload(data); setAnalogPage(nextPage); setAnalogFilter(""); setAnalogCategory("Tümü");
     } catch (e) { setError(e instanceof Error ? e.message : "Muadil sayfası yüklenemedi."); }
     finally { setLoading(false); }
   }
@@ -160,12 +173,19 @@ export default function Home() {
   const analogTotal = Number(analogData.total ?? analogData.count ?? records.length);
   const analogCurrentPage = Number(analogData.page ?? analogPage);
   const analogPages = Number(analogData.pages ?? Math.max(1, Math.ceil(analogTotal / Number(analogData.per_page ?? 100))));
-  const visibleAnalogRecords = records.filter(record => {
+  const uniqueAnalogRecords = records.filter((record, index, all) => {
+    const key = [normalizePartText(record.brand), normalizePartText(record.article_nr), normalizePartText(record.matched_oem ?? (Array.isArray(record.matched_oems) ? record.matched_oems.join("|") : ""))].join("::");
+    return all.findIndex(candidate => [normalizePartText(candidate.brand), normalizePartText(candidate.article_nr), normalizePartText(candidate.matched_oem ?? (Array.isArray(candidate.matched_oems) ? candidate.matched_oems.join("|") : ""))].join("::") === key) === index;
+  });
+  const duplicateAnalogCount = Math.max(0, records.length - uniqueAnalogRecords.length);
+  const analogCategories = ["Tümü", "Fren", "Filtre", "Motor", "Süspansiyon", "Diğer açıklamalı", "Belirsiz"];
+  const visibleAnalogRecords = uniqueAnalogRecords.filter(record => {
     const needle = analogFilter.trim().toLocaleLowerCase("tr-TR");
-    if (!needle) return true;
     const matched = Array.isArray(record.matched_oems) ? record.matched_oems : [];
-    return [record.brand, record.article_nr, record.part_name, record.matched_oem, ...matched]
+    const textMatch = !needle || [record.brand, record.article_nr, record.part_name, record.matched_oem, record.sup_id, ...matched]
       .some(value => String(value ?? "").toLocaleLowerCase("tr-TR").includes(needle));
+    const categoryMatch = analogCategory === "Tümü" || inferPartCategory(record) === analogCategory;
+    return textMatch && categoryMatch;
   });
   const providerResults = list(meta.results);
   const total = providerResults.reduce((sum, item) => sum + (typeof item.count === "number" ? item.count : 0), 0);
@@ -221,15 +241,23 @@ export default function Home() {
       {mode === "oem" && <p className="hint">{total || total === 0 ? total : "—"} katalog kaydı bildirildi.</p>}
       {mode === "analogs" && <div className="analog-toolbar">
         <div><strong>{Number.isFinite(analogTotal) ? analogTotal.toLocaleString("tr-TR") : "—"} eşleşme</strong><span> · Sayfa {analogCurrentPage} / {analogPages} · {String(analogData.per_page ?? records.length)} kayıt/sayfa</span></div>
-        <input aria-label="Bu sayfada filtrele" value={analogFilter} onChange={e=>setAnalogFilter(e.target.value)} placeholder="Bu sayfada marka, numara veya referansa göre filtrele"/>
+        <input aria-label="Bu sayfada filtrele" value={analogFilter} onChange={e=>setAnalogFilter(e.target.value)} placeholder="Marka, numara, OEM veya referans ara"/>
+        <div className="analog-filter-row">
+          <label htmlFor="analog-category">Parça türü</label>
+          <select id="analog-category" value={analogCategory} onChange={e=>setAnalogCategory(e.target.value)}>
+            {analogCategories.map(category=><option key={category} value={category}>{category}</option>)}
+          </select>
+          <span className="hint-inline">{duplicateAnalogCount ? `${duplicateAnalogCount} yinelenen kayıt gizlendi · ` : ""}{visibleAnalogRecords.length} kayıt gösteriliyor</span>
+        </div>
       </div>}
       {(mode === "analogs" ? visibleAnalogRecords.length > 0 : records.length > 0) ? <div className="grid">
         {(mode === "analogs" ? visibleAnalogRecords : records).map((record,index)=>{
           const articleUrl = typeof record.article_url === "string" ? (record.article_url.startsWith("https://") ? record.article_url : record.article_url.startsWith("/") ? "https://cdn.plan.parts" + record.article_url : "") : "";
           const imageUrl = typeof record.img_url === "string" && record.img_url.startsWith("https://") ? record.img_url : "";
+          const partCategory = inferPartCategory(record);
           const matched = Array.isArray(record.matched_oems) ? record.matched_oems.map(String) : record.matched_oem != null ? [String(record.matched_oem)] : [];
-          return <article className="field analog-card" key={String(record.art_id ?? (String(record.brand ?? "brand") + "-" + String(record.article_nr ?? index)))}>
-            <div className="analog-card-top"><small>{String(record.brand ?? "Üretici")}</small><span className="match-tag">OEM eşleşmesi</span></div>
+          return <article className="field analog-card" key={String(record.art_id ?? (String(record.brand ?? "brand") + "-" + String(record.article_nr ?? index) + "-" + index))}>
+            <div className="analog-card-top"><small>{String(record.brand ?? "Üretici")}</small><span className="match-tag">{partCategory === "Belirsiz" ? "Türü belirsiz" : partCategory}</span></div>
             <strong className="analog-number">{String(record.article_nr ?? "Parça numarası yok")}</strong>
             <div className="analog-name">{record.part_name != null && String(record.part_name).trim() ? String(record.part_name) : "Ürün adı katalogda belirtilmemiş"}</div>
             {matched.length > 0 && <div className="analog-meta"><span>Referans OEM</span><b>{matched.join(", ")}</b></div>}
