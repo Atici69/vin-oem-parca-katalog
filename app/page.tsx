@@ -23,11 +23,19 @@ const vehicleFields: Array<[string, keyof Vehicle]> = [
 function obj(value: unknown): AnyRecord { return value && typeof value === "object" ? value as AnyRecord : {}; }
 function list(value: unknown): AnyRecord[] { return Array.isArray(value) ? value.map(obj) : []; }
 function nestedRows(value: unknown): AnyRecord[] {
-  const root = obj(value); const data = obj(root.data);
+  const root = obj(value);
+  const data = obj(root.data);
+  const inner = obj(data.data);
+  const deeper = obj(inner.data);
   const providerRows = list(root.results);
   const providerData = providerRows.map(item => obj(obj(item).data));
-  const candidates = [data.results, data.crosses, data.vehicles, data.items, root.crosses, root.vehicles,
-    ...providerData.flatMap(item => [obj(item.data).results, obj(item.data).crosses, item.results, item.crosses])];
+  const candidates = [
+    data.results, data.crosses, data.vehicles, data.items,
+    inner.results, inner.crosses, inner.vehicles, inner.items,
+    deeper.results, deeper.crosses, deeper.vehicles, deeper.items,
+    root.crosses, root.vehicles,
+    ...providerData.flatMap(item => [obj(item.data).results, obj(item.data).crosses, item.results, item.crosses])
+  ];
   for (const candidate of candidates) { const rows = list(candidate); if (rows.length) return rows; }
   return [];
 }
@@ -148,7 +156,7 @@ export default function Home() {
     mode === "oem" ? "OEM / üretici parça numarası" : "";
   const records = nestedRows(payload);
   const meta = obj(payload);
-  const analogData = obj(meta.data);
+  const analogData = obj(obj(meta.data).data);
   const analogTotal = Number(analogData.total ?? analogData.count ?? records.length);
   const analogCurrentPage = Number(analogData.page ?? analogPage);
   const analogPages = Number(analogData.pages ?? Math.max(1, Math.ceil(analogTotal / Number(analogData.per_page ?? 100))));
