@@ -1,80 +1,64 @@
 import type { CatalogProviderResult, CatalogSearchType, ProviderSearchOutcome } from "./types";
 
-const PLAN_PARTS_BASE_URL = "https://cdn.plan.parts/api/v1";
+const BASE = "https://cdn.plan.parts/api/v1";
+type Json = Record<string, unknown>;
 
-type CatalogProvider = {
-  id: "plan.parts";
-  searchByNumber(type: CatalogSearchType, query: string): Promise<CatalogProviderResult>;
-};
-
-function countRecords(payload: unknown): number {
-  if (!payload || typeof payload !== "object") return 0;
-  const root = payload as Record<string, unknown>;
-  if (typeof root.count === "number") return root.count;
-  if (root.data && typeof root.data === "object") {
-    const data = root.data as Record<string, unknown>;
-    if (typeof data.count === "number") return data.count;
-    if (Array.isArray(data.results)) return data.results.length;
-    if (Array.isArray(data.items)) return data.items.length;
+async function request(path: string, init?: RequestInit): Promise<Json> {
+  const key = process.env.PLAN_PARTS_API_KEY?.trim();
+  if (!key) throw new Error("PLAN_PARTS_API_KEY sunucu ortam değişkeni tanımlanmamış.");
+  const response = await fetch(`${BASE}${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${key}`,
+      Accept: "application/json",
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...init?.headers,
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) {
+    if (response.status === 401) throw new Error("plan.parts API anahtarı geçersiz.");
+    if (response.status === 402) throw new Error("plan.parts token bakiyesi yetersiz.");
+    if (response.status === 404) throw new Error("İstenen katalog kaydı bulunamadı.");
+    if (response.status === 429) throw new Error("plan.parts sorgu sınırına ulaşıldı.");
+    throw new Error(`plan.parts HTTP ${response.status} yanıtı verdi.`);
   }
-  if (Array.isArray(root.results)) return root.results.length;
-  if (Array.isArray(root.items)) return root.items.length;
-  return 0;
+  const payload: unknown = await response.json();
+  if (!payload || typeof payload !== "object") throw new Error("plan.parts geçersiz JSON döndürdü.");
+  const data = payload as Json;
+  if (data.success === false) throw new Error("plan.parts isteği başarısız oldu.");
+  return data;
 }
 
-const planPartsProvider: CatalogProvider = {
-  id: "plan.parts",
-  async searchByNumber(type, query) {
-    const key = process.env.PLAN_PARTS_API_KEY?.trim();
-    if (!key) throw new Error("plan.parts API anahtarı tanımlanmamış.");
+function resultCount(payload: Json): number {
+  const data = payload.data;
+  if (data && typeof data === "object") {
+    const d = data as Json;
+    if (typeof d.count === "number") return d.count;
+    if (typeof d.total === "number") return d.total;
+    if (Array.isArray(d.results)) return d.results.length;
+    if (Array.isArray(d.crosses)) return d.crosses.length;
+  }
+  return Array.isArray(payload.results) ? payload.results.length : 0;
+}
 
-    const url = new URL(`${PLAN_PARTS_BASE_URL}/aftermarket/search`);
-    url.searchParams.set("q", query);
-    url.searchParams.set("type", type === "oe" ? "OEM" : "ART");
-    url.searchParams.set("lang", "en");
-    url.searchParams.set("limit", "60");
+export async function searchPartNumber(type: CatalogSearchType, query: string): Promise<CatalogProviderResult> {
+  const params = new URLSearchParams({ q: query, type: type === "oe" ? "OEM" : "ArticleNumber", lang: "en", limit: "60" });
+  const data = await request(`/aftermarket/search?${params}`);
+  return { provider: "plan.parts", query, matchType: type, count: resultCount(data), data };
+}
 
-    const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
-      signal: AbortSignal.timeout(15000),
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      if (response.status === 402) throw new Error("plan.parts token bakiyesi bu sorgu için yetersiz.");
-      if (response.status === 401) throw new Error("plan.parts API anahtarı geçersiz.");
-      if (response.status === 429) throw new Error("plan.parts sorgu sınırına ulaşıldı; daha sonra tekrar deneyin.");
-      throw new Error(`plan.parts yanıt vermedi (HTTP ${response.status}).`);
-    }
-
-    const payload: unknown = await response.json();
-    return {
-      provider: "plan.parts",
-      query,
-      matchType: type,
-      count: countRecords(payload),
-      data: payload,
-    };
-  },
-};
-
-export function configuredCatalogProviders(): CatalogProvider[] {
-  const providers: CatalogProvider[] = [];
-  if (process.env.PLAN_PARTS_API_KEY?.trim()) providers.push(planPartsProvider);
-  return providers;
+export async function catalogRequest(path: string, init?: RequestInit): Promise<Json> {
+  return request(path, init);
 }
 
 export async function searchCatalogs(type: CatalogSearchType, query: string): Promise<ProviderSearchOutcome[]> {
-  const providers = configuredCatalogProviders();
-  return Promise.all(providers.map(async (provider): Promise<ProviderSearchOutcome> => {
-    try {
-      return { provider: provider.id, status: "ok", result: await provider.searchByNumber(type, query) };
-    } catch (error) {
-      return {
-        provider: provider.id,
-        status: "error",
-        message: error instanceof Error ? error.message : "Sağlayıcı sorgusu başarısız.",
-      };
-    }
-  }));
+  if (!process.env.PLAN_PARTS_API_KEY?.trim()) return [];
+  try {
+    const result = await searchPartNumber(type, query);
+    return [{ provider: "plan.parts", status: "ok", result }];
+  } catch (error) {
+    return [{ provider: "plan.parts", status: "error", message: error instanceof Error ? error.message : "Sağlayıcı sorgusu başarısız." }];
+  }
 }
