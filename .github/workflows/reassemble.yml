@@ -1,29 +1,21 @@
-name: Reassemble chunks
+name: Reassemble page.tsx
 on:
   workflow_dispatch:
-permissions:
-  contents: write
 jobs:
   reassemble:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Reassemble emshcloud.ts
+      - name: Reassemble page.tsx from chunks
         run: |
-          cat chunks/emshcloud.ts.* > lib/catalog/emshcloud.ts
-          rm -f chunks/emshcloud.ts.*
-      - name: Reassemble route.ts
+          cat chunks/page.tsx.000 chunks/page.tsx.001 chunks/page.tsx.003 chunks/page.tsx.004 chunks/page.tsx.005 chunks/page.tsx.006 chunks/page.tsx.007 chunks/page.tsx.008 chunks/page.tsx.009 chunks/page.tsx.010 chunks/page.tsx.011 chunks/page.tsx.012 chunks/page.tsx.013 chunks/page.tsx.014 chunks/page.tsx.015 chunks/page.tsx.016 chunks/page.tsx.017 > app/page.tsx
+          wc -c app/page.tsx
+      - name: Commit and push
         run: |
-          cat chunks/route.ts.* > app/api/catalog/route.ts
-          rm -f chunks/route.ts.*
-      - name: Reassemble page.tsx
-        run: |
-          cat chunks/page.tsx.* > app/page.tsx
-          rm -f chunks/page.tsx.*
-      - name: Commit
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Reassemble chunked files" || echo "Nothing to commit"
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add app/page.tsx
+          git commit -m "feat: reassemble app/page.tsx from chunks"
           git push
