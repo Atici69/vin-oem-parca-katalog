@@ -290,7 +290,9 @@ export default function Home() {
     </header>
     <section className="maker-rail" aria-label="Örnek araç üreticileri">
       <span className="maker-label">ARAÇ MARKALARI</span>
-      {["AUDI","BMW","MERCEDES-BENZ","VOLKSWAGEN","TOYOTA","FORD","HYUNDAI","RENAULT","FIAT","HONDA"].map(name=><button key={name} type="button" onClick={()=>{setMode("vehicles");setBrand(name);document.getElementById("arama-paneli")?.scrollIntoView({behavior:"smooth"});}}>{name}</button>)}
+      <div className="maker-list">
+        {[{name:"AUDI",mark:"A"},{name:"BMW",mark:"BMW"},{name:"MERCEDES-BENZ",mark:"✳"},{name:"VOLKSWAGEN",mark:"VW"},{name:"TOYOTA",mark:"T"},{name:"FORD",mark:"F"},{name:"HYUNDAI",mark:"H"},{name:"RENAULT",mark:"◇"},{name:"FIAT",mark:"FIAT"},{name:"HONDA",mark:"H"}].map(({name,mark})=><button className="maker-card" key={name} type="button" aria-label={name+" araç kataloğunda ara"} onClick={()=>{setMode("vehicles");setBrand(name);document.getElementById("arama-paneli")?.scrollIntoView({behavior:"smooth"});}}><span className="maker-symbol">{mark}</span><span className="maker-name">{name}</span><span className="maker-arrow">↗</span></button>)}
+      </div>
     </section>
     <section className="hero">
       <div className="hero-copy">
