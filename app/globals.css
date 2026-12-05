@@ -221,3 +221,15 @@ body{background:#f3f6f7;color:var(--ink)}
   .confidence-slide-alt{padding:6px 8px 18px}
   .confidence-slide-alt svg{width:100%;max-height:190px}
 }
+
+
+/* 19 karakterli şasi numarası önizlemesi */
+.vin-preview{display:grid;gap:10px;margin:14px 0;padding:15px;border:1px solid #f0d6bf;border-radius:12px;background:linear-gradient(135deg,#fffaf5,#fff5ec);color:#6f4a30}
+.vin-preview>strong{font:800 14px Manrope,sans-serif;color:#8c4c22}
+.vin-preview>p{margin:0;color:#795f4e;font-size:12px;line-height:1.65}
+.vin-preview-values{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(110px,.7fr);gap:9px}
+.vin-preview-values>span{display:flex;min-width:0;flex-direction:column;gap:6px;padding:10px 11px;border:1px solid #f0dfd0;border-radius:9px;background:#fff}
+.vin-preview-values small{color:#8b786a;font-size:10px;font-weight:700}
+.vin-preview-values b{overflow-wrap:anywhere;color:#193b45;font:800 13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.5px}
+.vin-preview .secondary{width:100%;justify-content:center}
+@media(max-width:520px){.vin-preview{padding:12px}.vin-preview-values{grid-template-columns:1fr}.vin-preview-values b{font-size:12px}}
