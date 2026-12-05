@@ -293,7 +293,7 @@ export default function Home() {
       <p className="hint">Katalog eşleşmesi, VIN&apos;e özel uyumluluk anlamına gelmez. Kesin uygunluk için araç/şasi ve üretim kriterleri ayrıca doğrulanmalıdır.</p>
     </section>}
     {articleDetailPayload !== null && <section className="result fitment-result">
-      {(() => { const detail = obj(obj(articleDetailPayload).data).data; const attrs = list(detail.attributes); const oems = Array.isArray(detail.oem_numbers) ? detail.oem_numbers.map(String) : []; const rawImage = typeof detail.img_url === "string" ? detail.img_url : ""; const image = rawImage.startsWith("https://") ? rawImage : rawImage.startsWith("/") ? "https://cdn.plan.parts" + rawImage : ""; return <>
+      {(() => { const detail = obj(obj(obj(articleDetailPayload).data).data); const attrs = list(detail.attributes); const oems = Array.isArray(detail.oem_numbers) ? detail.oem_numbers.map(String) : []; const rawImage = typeof detail.img_url === "string" ? detail.img_url : ""; const image = rawImage.startsWith("https://") ? rawImage : rawImage.startsWith("/") ? "https://cdn.plan.parts" + rawImage : ""; return <>
         <h2>Ürün detayları · {String(detail.brand ?? articleDetailRecord?.brand ?? "")} {String(detail.article_nr ?? articleDetailRecord?.article_nr ?? "")}</h2>
         <p className="hint">Sağlayıcı: plan.parts · 2 token · Katalog detay kaydı</p>
         {image && <img className="article-detail-image" src={image} alt="Katalog parça görseli" loading="lazy"/>}
