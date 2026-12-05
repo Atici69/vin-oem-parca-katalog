@@ -2,15 +2,22 @@
 
 VIN çözümleme, OEM parça arama, aftermarket muadil eşleştirme, araç uyumluluğu ve patlatılmış parça şemaları için bağımsız proje.
 
-## İlk çalışan dilim
+## Mevcut uygulama
 
 - Next.js + TypeScript web uygulaması
 - VIN biçim kontrolü (17 karakter; I/O/Q hariç)
-- Gerçek VIN çözümleme isteği: NHTSA vPIC `DecodeVinValuesExtended` servisi
-- VIN API rotası: `GET /api/vin?vin=...`
+- NHTSA vPIC üzerinden gerçek VIN çözümleme: `GET /api/vin?vin=...`
+- OEM / üretici numarası araması için sunucu rotası: `GET /api/parts?type=oe&query=...`
+- Sağlayıcı bağımsız katalog adaptör sözleşmesi: `lib/catalog/provider.ts`
 - Türkçe arayüz
 
-> NHTSA vPIC VIN çözümleme servisi ücretsiz bir başlangıç kaynağıdır; tüm Avrupa/Türkiye araçlarında aynı kapsamı garanti etmez. VIN çözümleme sonucu, tek başına parça uyumluluğu anlamına gelmez.
+> OEM API rotası ve adaptör sözleşmesi hazırdır; gerçek katalog sağlayıcısı henüz bağlanmamıştır. Sağlayıcı tanımlı değilse API 503 döndürür. Uydurma parça eşleşmesi gösterilmez.
+
+## Veri kaynağı durumu
+
+NHTSA vPIC ücretsiz temel VIN çözümleme kaynağıdır; tüm Avrupa/Türkiye araçlarında aynı kapsamı garanti etmez ve OEM parça kataloğu değildir.
+
+TecAlliance / TecDoc resmî OneDB API dokümantasyonunda VIN/araç, OE numarası, parça numarası ve araç-parça bağlantısı sorgularını açıklıyor. API erişimi müşteri hesabı gerektirir. Fiyat, Türkiye kapsamı, veri gösterim ve saklama lisansı, çizim hakları ve sorgu kotası teyit edilmeden entegrasyon tamamlanmış sayılmaz. Ayrıntı: `docs/catalog-provider-evaluation.md`.
 
 ## Yerel çalıştırma
 
@@ -23,21 +30,17 @@ npm run dev
 
 Ardından http://localhost:3000 adresini açın.
 
-## Veri doğruluğu ve lisans
+## Güvenlik ve doğruluk
 
-OEM numaraları, muadil ürünler, araç uyumluluk tabloları ve patlatılmış parça çizimleri için lisanslı/izinli katalog sağlayıcısı gerekir. Sağlayıcı entegrasyonu doğrulanmadan bu alanlarda örnek eşleşme gerçek veri gibi gösterilmez. Veri yoksa açıkça “katalog verisi bulunamadı” denir.
-
-API anahtarlarını yalnızca sunucu ortam değişkenlerinde tutun; Git'e veya istemci koduna eklemeyin. `.env.example` şablondur, gerçek sırları içermez.
+- API anahtarlarını yalnızca sunucu ortam değişkenlerinde tutun; Git'e veya istemci koduna eklemeyin.
+- `.env.example` yalnızca şablondur, gerçek sırları içermez.
+- OEM, muadil, uyumluluk ve çizim sonuçları kaynak ve lisans doğrulaması olmadan sunulmaz.
 
 ## Yol haritası
 
 1. VIN decoder adaptörleri ve normalize araç kimliği
-2. OEM katalog sağlayıcısı adaptör katmanı
+2. TecAlliance erişim/kapsam teyidi ve gerçek adaptör
 3. OEM numarası arama ve çapraz referans
 4. Motor/şasi/üretim tarihi bazlı araç uyumluluğu
 5. Patlatılmış parça çizimleri ve parça konumları
 6. Yönetim paneli, önbellek, sorgu kotası ve denetim kayıtları
-
-## Veri kaynağı politikası
-
-Her sonuç kaynak ve güven düzeyiyle işaretlenir. Kaynağı olmayan OEM, muadil veya uyumluluk verisi üretilmez.
