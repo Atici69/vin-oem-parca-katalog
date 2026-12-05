@@ -120,3 +120,35 @@ body{background:#f3f6f7;color:var(--ink)}
 .category-hub i{margin-left:auto;color:#d87337;font-style:normal;font-size:17px}
 @media(max-width:850px){.category-hub{grid-template-columns:repeat(2,minmax(0,1fr))}.maker-rail{justify-content:flex-start}}
 @media(max-width:600px){.panel-heading{gap:8px}.panel-heading h2{font-size:17px}.panel-mark{display:none}.category-hub{grid-template-columns:1fr}.category-hub button{padding:12px}.maker-label{display:none}}
+
+
+/* OEM eşleşme güven alanı */
+.oem-confidence{position:relative;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:28px;min-height:310px;margin:0 0 25px;padding:34px 5%;overflow:hidden;border:1px solid #dce8e8;border-radius:19px;background:linear-gradient(115deg,#f8fbfa 0%,#eef5f4 55%,#e5f0ef 100%)}
+.confidence-copy{position:relative;z-index:2;max-width:570px}
+.confidence-kicker{display:flex;align-items:center;gap:9px;color:#d66b31;font-size:9px;font-weight:800;letter-spacing:1.7px}
+.confidence-kicker i{width:8px;height:8px;border-radius:50%;background:#ed7b38;box-shadow:0 0 0 4px #ed7b3820}
+.confidence-copy h2{margin:16px 0 12px;color:#163b47;font:800 clamp(27px,3.3vw,42px)/1.12 Manrope,sans-serif;letter-spacing:-1.5px}
+.confidence-copy h2 em{font-style:normal;color:#14777b}
+.confidence-copy>p{max-width:520px;color:#667d85;font-size:13px;line-height:1.8;margin:0}
+.confidence-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:22px}
+.confidence-primary{display:inline-flex;align-items:center;gap:18px;padding:14px 18px;border-radius:8px;background:#ee762f;color:white;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 8px 18px #ed78302b}
+.confidence-primary span{font-size:18px}
+.confidence-link{color:#176b72;text-decoration:none;font-size:12px;font-weight:800}
+.confidence-link span{margin-left:5px;color:#e97837}
+.confidence-note{margin-top:18px;color:#839198;font-size:10px;line-height:1.6}
+.confidence-note b{color:#b76832}
+.confidence-visual{position:relative;min-height:275px;display:grid;place-items:center}
+.confidence-grid{position:absolute;inset:0;background-image:linear-gradient(#8caeaa20 1px,transparent 1px),linear-gradient(90deg,#8caeaa20 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse,#000 20%,transparent 75%)}
+.confidence-visual svg{position:relative;width:min(100%,460px);height:auto;overflow:visible}
+.confidence-visual .connector{fill:none;stroke:#8db5b2;stroke-width:2;stroke-dasharray:5 6}
+.confidence-visual .connector-dot{fill:#ef823f;stroke:#fff;stroke-width:4}
+.confidence-visual .node{fill:#fff;stroke:#cbdedd;stroke-width:1.5;filter:drop-shadow(0 5px 8px #17434b0c)}
+.confidence-visual .core{fill:#0e4650;stroke:#f08a4b;stroke-width:2;filter:drop-shadow(0 8px 15px #0d4a5030)}
+.confidence-visual .core-ring{fill:#ffffff12;stroke:#ff9a5e;stroke-width:2}
+.confidence-visual .core-check{fill:none;stroke:#ff9a5e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.confidence-visual .svg-title{fill:#214b55;font:800 11px Manrope,sans-serif;letter-spacing:.5px}
+.confidence-visual .svg-sub{fill:#8a9da0;font:700 7px "DM Sans",sans-serif;letter-spacing:.8px}
+.confidence-visual .svg-core{fill:#eaf6f4;font:800 10px Manrope,sans-serif;letter-spacing:1.2px}
+.confidence-stamp{position:absolute;right:2px;bottom:0;color:#86a5a4;font:700 8px ui-monospace,monospace;letter-spacing:1.3px}
+@media(max-width:760px){.oem-confidence{grid-template-columns:1fr;gap:6px;padding:27px 23px}.confidence-visual{min-height:230px;margin-top:6px}.confidence-visual svg{max-width:390px}.confidence-copy h2{font-size:31px}}
+@media(max-width:420px){.confidence-visual{min-height:195px}.confidence-visual svg{width:112%}.confidence-actions{gap:14px}}
