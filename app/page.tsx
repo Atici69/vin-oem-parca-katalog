@@ -236,17 +236,29 @@ export default function Home() {
   const analogTotal = Number(analogData.total ?? analogData.count ?? records.length);
   const analogCurrentPage = Number(analogData.page ?? analogPage);
   const analogPages = Number(analogData.pages ?? Math.max(1, Math.ceil(analogTotal / Number(analogData.per_page ?? 100))));
-  const uniqueAnalogRecords = records.filter((record, index, all) => {
-    const key = [normalizePartText(record.brand), normalizePartText(record.article_nr), normalizePartText(record.matched_oem ?? (Array.isArray(record.matched_oems) ? record.matched_oems.join("|") : ""))].join("::");
-    return all.findIndex(candidate => [normalizePartText(candidate.brand), normalizePartText(candidate.article_nr), normalizePartText(candidate.matched_oem ?? (Array.isArray(candidate.matched_oems) ? candidate.matched_oems.join("|") : ""))].join("::") === key) === index;
-  });
+  const analogRecordKey = (record: AnyRecord, index: number) => {
+    const brandKey = normalizePartText(record.brand);
+    const articleKey = normalizePartText(record.article_nr);
+    const oemValue = record.matched_oem ?? (Array.isArray(record.matched_oems) ? record.matched_oems.join("|") : "");
+    const oemKey = normalizePartText(oemValue);
+    // Do not collapse unrelated provider rows when identifying fields are absent.
+    if (!brandKey && !articleKey && !oemKey) {
+      return record.art_id != null ? "art_id::" + String(record.art_id) : "row::" + index;
+    }
+    return [brandKey, articleKey, oemKey].join("::");
+  };
+  const uniqueAnalogRecords = records.filter((record, index, all) =>
+    all.findIndex(candidate => analogRecordKey(candidate, all.indexOf(candidate)) === analogRecordKey(record, index)) === index
+  );
   const duplicateAnalogCount = Math.max(0, records.length - uniqueAnalogRecords.length);
   const analogCategories = ["Tümü", "Fren", "Filtre", "Motor", "Süspansiyon", "Diğer açıklamalı", "Belirsiz"];
   const visibleAnalogRecords = uniqueAnalogRecords.filter(record => {
     const needle = analogFilter.trim().toLocaleLowerCase("tr-TR");
     const matched = Array.isArray(record.matched_oems) ? record.matched_oems : [];
-    const textMatch = !needle || [record.brand, record.article_nr, record.part_name, record.matched_oem, record.sup_id, ...matched]
-      .some(value => String(value ?? "").toLocaleLowerCase("tr-TR").includes(needle));
+    const textMatch = !needle || [
+      record.brand, record.article_nr, inferredPartName(record), record.part_name,
+      record.matched_oem, record.sup_id, inferPartCategory(record), ...matched,
+    ].some(value => String(value ?? "").toLocaleLowerCase("tr-TR").includes(needle));
     const categoryMatch = analogCategory === "Tümü" || inferPartCategory(record) === analogCategory;
     return textMatch && categoryMatch;
   });
