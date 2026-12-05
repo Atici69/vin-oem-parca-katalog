@@ -248,7 +248,7 @@ export default function Home() {
     return [brandKey, articleKey, oemKey].join("::");
   };
   const uniqueAnalogRecords = records.filter((record, index, all) =>
-    all.findIndex(candidate => analogRecordKey(candidate, all.indexOf(candidate)) === analogRecordKey(record, index)) === index
+    all.findIndex((candidate, candidateIndex) => analogRecordKey(candidate, candidateIndex) === analogRecordKey(record, index)) === index
   );
   const duplicateAnalogCount = Math.max(0, records.length - uniqueAnalogRecords.length);
   const analogCategories = ["Tümü", "Fren", "Filtre", "Motor", "Süspansiyon", "Diğer açıklamalı", "Belirsiz"];
