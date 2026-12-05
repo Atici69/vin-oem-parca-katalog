@@ -1,27 +1,33 @@
-# VIN / OEM Parça Kataloğu — Parça Atlası
+# Parça Atlası — VIN / OEM / Muadil Parça Kataloğu
 
-VIN çözümleme, OEM parça arama, aftermarket muadil eşleştirme, araç uyumluluğu ve patlatılmış parça şemaları için bağımsız proje.
+Bağımsız otomotiv parça araştırma uygulaması. Rafımda ve Araç Teşhis Platformu projelerinden ayrıdır.
 
-## Mevcut uygulama
-- Next.js + TypeScript web uygulaması
-- VIN biçim kontrolü (17 karakter; I/O/Q hariç)
-- NHTSA vPIC üzerinden temel VIN çözümleme: `GET /api/vin?vin=...`
-- plan.parts gerçek OEM / üretici parça numarası araması: `GET /api/parts?type=oe&query=...`
-- Sağlayıcı hatalarını ve ham katalog verisini kaynağıyla döndüren sunucu API rotası
-- Türkçe arayüz
+## Aktif entegrasyonlar
 
-## plan.parts bağlantısını etkinleştirme
-1. https://plan.parts/ adresinden hesap açın ve API anahtarını alın.
-2. Dağıtım ortamınızın sunucu Environment Variables bölümüne `PLAN_PARTS_API_KEY` ekleyin.
-3. Yeniden dağıtım yapın.
-4. `/api/parts?type=oe&query=58101-1RA00` ile test edin.
+- **VIN çözümleme:** NHTSA vPIC (`GET /api/vin?vin=...`). Ücretsizdir; ABD pazarı ve üretici bildirimi kapsamı nedeniyle tüm dünya araçlarında aynı ayrıntı beklenmemelidir.
+- **OEM / aftermarket arama:** plan.parts Aftermarket Search (`GET /api/parts?type=oe|article&query=...`).
+- **Marka kataloğu:** `GET /api/catalog?op=brands` — sağlayıcı dokümanında 708 marka; 1 token.
+- **Araç / K-Type arama:** `GET /api/catalog?op=vehicles&brand=VW&model=Golf&year=2002` — 1 token.
+- **OEM çapraz referans / muadiller:** `GET /api/catalog?op=analogs&article=58101-1RA00&brand=HYUNDAI` — 2 tokens.
+- **Parça araç uygulamaları:** `GET /api/catalog?op=fitment&art_id=1043452` — 2 tokens.
+- **VAG VIN kataloğu:** `GET /api/catalog?op=vag-vin&vin=...` — 50 tokens; VW, Audi, Škoda, SEAT, Porsche katalog kapsamı.
+- **Toyota / Lexus VIN kataloğu:** `GET /api/catalog?op=toyota-vin&vin=...` — 50 tokens.
+- **OEM katalog VIN oturumu (beta):** `GET /api/oem?action=start&vin=...`; oturum durumu, ağaç, düğüm yükleme ve sonuç uçları `/api/oem` üzerinden. VIN çözümü 200 tokens; başarılı düğüm yüklemesi 20 tokens/düğüm.
 
-API anahtarı istemci tarafına konmaz ve Git'e commit edilmez. plan.parts token bazlı ücretlendirilir; ücretsiz kayıt kredisi tek seferliktir ve sorgular token tüketebilir.
+## Güvenlik ve maliyet
 
-## Diğer kataloglar
-SoloCatalog, FAPI Catalog, Auto Sota ve TecAlliance değerlendirmeleri, entegrasyon engelleri ve sonraki adımlar `docs/catalog-provider-evaluation.md` dosyasındadır. Tam istek/yanıt şeması ve veri kullanım izni doğrulanmayan kaynaklar otomatik olarak devreye alınmaz.
+1. `PLAN_PARTS_API_KEY` yalnızca Vercel/hosting sunucu Environment Variables alanında tutulur. Tarayıcıya veya Git'e konmaz.
+2. plan.parts ücretlendirmesi token bazlıdır. Uygulama maliyetli VIN/şema isteklerini kullanıcı başlatmadan otomatik çağırmaz.
+3. plan.parts dokümanındaki başarılı istek maliyetleri değişebilir; canlı dokümanı kontrol edin: https://cdn.plan.parts/docs
+4. Sağlayıcı verileri kaynağı korunarak sunulur. Bir OEM arama sonucu tek başına VIN'e uyumluluk kanıtı değildir.
+5. Katalog görselleri, çizimler ve kayıtlar için son kullanıcıya gösterim ve ticari kullanım izinleri sağlayıcının şartlarına göre ayrıca doğrulanmalıdır.
 
-## Yerel çalıştırma
+## Yayınlama
+
+Vercel projesine `PLAN_PARTS_API_KEY` Environment Variable olarak ekleyin ve yeni deployment oluşturun. GitHub Actions CI lint/build denetimi yapar; canlı API erişimini ayrıca test etmek gerekir.
+
+## Yerel geliştirme
+
 Gereksinim: Node.js 22 veya üzeri.
 
 ```bash
@@ -30,9 +36,3 @@ npm run dev
 ```
 
 Ardından http://localhost:3000 adresini açın.
-
-## Veri doğruluğu ve güvenlik
-- API anahtarlarını yalnızca sunucu ortam değişkenlerinde tutun.
-- OEM, muadil, uyumluluk ve çizim sonuçları kaynak bilgisiyle sunulur.
-- Bir parça arama sonucu tek başına belirli bir VIN'e uyumluluğu kanıtlamaz.
-- Lisans ve son kullanıcıya gösterim hakları teyit edilmeden katalog verisi kalıcı olarak kopyalanmaz.
