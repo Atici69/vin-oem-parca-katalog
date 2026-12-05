@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 import { catalogRequest } from "@/lib/catalog/provider";
+import { getWmiVehicleMake } from "@/lib/vin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,16 +23,16 @@ export async function GET(request: NextRequest) {
     let path = "";
     let cost = "";
     if (input.op === "vag-vin" && input.vin) {
-      const wmi = input.vin.slice(0, 3);
-      const allowed = ["WVW", "WVG", "WV1", "WV2", "WAU", "WUA", "TMB", "VSS", "WP0"];
-      if (!allowed.includes(wmi)) {
-        return NextResponse.json({ ok: false, error: "VAG şasi kataloğu için Volkswagen Grubu / Porsche üretici kodu gerekli. Bu VIN için ücretli sorgu gönderilmedi." }, { status: 400 });
+      const make = getWmiVehicleMake(input.vin);
+      const allowedMakes = ["Volkswagen", "Audi", "Škoda", "SEAT", "Porsche"];
+      if (!make || !allowedMakes.includes(make)) {
+        return NextResponse.json({ ok: false, error: "VAG şasi kataloğu için tanınan Volkswagen Grubu / Porsche üretici kodu gerekli. Bu VIN için ücretli sorgu gönderilmedi." }, { status: 400 });
       }
     }
     if (input.op === "toyota-vin" && input.vin) {
-      const wmi = input.vin.slice(0, 3);
-      const allowed = ["JTD", "JTE", "JTF", "JTG", "JTH", "JTK", "JTL", "JTM", "JTN", "JTJ", "JT8", "JT1", "JT2", "JT3", "JT4", "JT5", "JT6", "VNK", "SB1", "NMT"];
-      if (!allowed.includes(wmi)) {
+      const make = getWmiVehicleMake(input.vin);
+      const allowedMakes = ["Toyota", "Lexus"];
+      if (!make || !allowedMakes.includes(make)) {
         return NextResponse.json({ ok: false, error: "Toyota / Lexus şasi kataloğu için tanınan Toyota üretici kodu gerekli. Bu VIN için ücretli sorgu gönderilmedi." }, { status: 400 });
       }
     }
