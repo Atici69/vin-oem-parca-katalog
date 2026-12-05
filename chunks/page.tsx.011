@@ -1,0 +1,27 @@
+�aları getir"}</button>
+        </div>}
+        {mode === "vehicles" && vehicleBrands.length === 0 && !vehicleBrandsLoading && <div className="searchrow extra"><input value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Marka (örn. VW, BMW, TOYOTA)"/><input value={model} onChange={e=>setModel(e.target.value)} placeholder="Model (örn. Golf, Corolla)"/><input value={year} onChange={e=>setYear(e.target.value)} placeholder="Yıl" inputMode="numeric"/></div>}
+        {mode === "vehicles" && vehicleBrandsLoading && <p className="hint">Araç markaları yükleniyor…</p>}
+        {mode === "analogs" && <div className="searchrow extra"><input value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Araç markası veya parça üreticisi (örn. HYUNDAI, BOSCH)"/></div>}
+        {mode !== "brands" && <div className="searchrow">
+          <input value={query} onChange={e=>setQuery(e.target.value.toUpperCase())} placeholder={mainPlaceholder} maxLength={mode === "vin" ? 19 : 64} aria-label="Arama değeri"/>
+          <button className="primary" disabled={loading || (mode !== "vehicles" && !query.trim()) || (mode === "vehicles" && !brand.trim() && !model.trim() && !year.trim()) || (mode === "analogs" && !brand.trim())}>{loading ? "Sorgulanıyor..." : "Sorgula"}</button>
+        </div>}
+        {mode === "brands" && <button className="primary" disabled={loading} type="submit">{loading ? "Yükleniyor..." : "708+ marka kataloğunu getir"}</button>}
+        {mode === "vin" && query.trim().length === 19 && <div className="notice vin-preview">
+          <strong>19 karakter girdiniz.</strong>
+          <p>Standart şasi numarası 17 karakterdir. İlk 17 karakteri deneyebilirsiniz; ancak bunun doğru şasi numarası olduğunu garanti etmez. Araç üzerindeki damgayla karşılaştırın.</p>
+          <div className="vin-preview-values">
+            <span><small>İlk 17 karakter · {query.trim().slice(0, 17).length}/17</small><b>{query.trim().toUpperCase().slice(0, 17)}</b></span>
+            <span><small>Sondaki 2 karakter</small><b>{query.trim().toUpperCase().slice(17)}</b></span>
+          </div>
+          <button className="secondary" type="button" disabled={loading} onClick={() => void tryFirst17Characters()}>
+            {loading ? "Kontrol ediliyor..." : "İlk 17 karakterle dene"}
+          </button>
+        </div>}
+        <p className="hint">
+          {mode === "vin" ? "Şasi numarası çözümleme şu anda NHTSA vPIC kullanır. Pazar kapsamı üreticiye göre değişebilir." :
+           mode === "oem" ? "OEM araması bağlı katalog sağlayıcısında gerçek kayıt arar." :
+           mode === "analogs" ? "OEM numarası için araç markası; aftermarket numarası için parça üreticisi girin. Başarılı istek 2 token." :
+           mode === "vehicles" ? "708+ üretici kataloğunda marka, model ve üretim yılıyla K-Type araç kaydı arayın. Başarılı istek 1 token." :
+           mode === "fitment" ? "Arama sonucundaki art_id i

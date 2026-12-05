@@ -1,0 +1,28 @@
+nt : 0), 0);
+
+  return <main className="shell">
+    <header className="topbar">
+      <a className="brand" href="#" aria-label="Parça Atlası ana sayfa"><span className="brandmark"><span>PA</span><i/></span><span>PARÇA <b>ATLASI</b><small>OTOMOTİV PARÇA ARAŞTIRMA</small></span></a>
+      <nav className="topnav" aria-label="Ana menü">
+        <a href="#arama-paneli">Parça arama</a><a href="#ozellikler">Katalog kapsamı</a><a href="#kaynak-notu">Veri yaklaşımı</a><a href="/siparis-takibi">Sipariş takibi</a>
+      </nav>
+      <a className="top-cta" href="#arama-paneli" onClick={()=>setMode("vin")}>Şasi numarasıyla bul <span>↗</span></a>
+    </header>
+    <section className="maker-rail" aria-label="Örnek araç üreticileri">
+      <span className="maker-label">ARAÇ MARKALARI</span>
+      <div className="maker-list">
+        {[{name:"AUDI",mark:"A"},{name:"BMW",mark:"BMW"},{name:"MERCEDES-BENZ",mark:"✳"},{name:"VOLKSWAGEN",mark:"VW"},{name:"TOYOTA",mark:"T"},{name:"FORD",mark:"F"},{name:"HYUNDAI",mark:"H"},{name:"RENAULT",mark:"◇"},{name:"CITROËN",mark:"C"},{name:"PEUGEOT",mark:"P"},{name:"FIAT",mark:"FIAT"},{name:"HONDA",mark:"H"}].map(({name,mark})=><button className="maker-card" key={name} type="button" aria-label={name+" araç kataloğunda ara"} onClick={()=>{setMode("vehicles");setBrand(name);setModel("");setYear("");setQuery("");resetResults();document.getElementById("arama-paneli")?.scrollIntoView({behavior:"smooth"});}}><span className="maker-symbol">{mark}</span><span className="maker-name">{name}</span><span className="maker-arrow">↗</span></button>)}
+      </div>
+    </section>
+    <section className="hero">
+      <div className="hero-copy">
+        <div className="eyebrow"><span/> OTOMOTİV PARÇA KEŞİF PLATFORMU</div>
+        <h1>Şasi numaranızı yazın,<br/><em>aracınızı tanıyalım.</em></h1>
+        <p className="sub">Ruhsattaki 17 haneli şasi numarasından aracınızın marka, model, kasa ve mevcut katalog verilerindeki donanım bilgilerini çözümleyin. Model yılı, motor ve kuşak karışıklığını azaltarak doğru parçaya ulaşın.</p>
+        <div className="hero-actions"><a className="hero-primary" href="#arama-paneli" onClick={()=>setMode("vin")}>Şasi ile parça bul <span>→</span></a><a className="hero-secondary" href="#ozellikler">Nasıl çalışır?</a></div>
+        <div className="hero-proof"><span>●</span> Kaynak bilgisi görünür <i/> <span>●</span> Uyumluluk ayrı doğrulanır</div>
+      </div>
+      <div className="hero-art hero-carousel">
+        <div className={`hero-slide ${heroSlide===0?"is-active":""}`} aria-hidden={heroSlide!==0}>
+          <div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/>
+          <div className="art-core"><svg viewBox="0 0 360 360" role="presentation"><circle cx="180" cy="180" r="145" className="disc-ring"/><circle cx="180" cy="180" r="119" className="disc-inner"/><circle cx="180" cy="180" r="78" className="disc-hub"/>{Ar

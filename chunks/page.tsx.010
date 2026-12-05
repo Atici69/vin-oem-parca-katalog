@@ -1,0 +1,23 @@
+ type="button" className={confidenceSlide===0?"active":""} aria-label="Birinci görsel" onClick={()=>setConfidenceSlide(0)}/><button type="button" className={confidenceSlide===1?"active":""} aria-label="İkinci görsel" onClick={()=>setConfidenceSlide(1)}/></div>
+      </div>
+    </section>
+    <section className="panel" id="arama-paneli">
+      <div className="panel-heading"><div><span className="panel-kicker">ARACINIZI TANIYALIM</span><h2>Aracınızı seçin, parçanızı araştırın</h2><p>Marka ve model kataloğundan ilerleyin ya da şasi numaranızla araç bilgilerini çözümleyin.</p></div><span className="panel-mark">01 / ARAMA</span></div>
+      <div className="tabs">
+        {(Object.keys(labels) as Mode[]).map(key => <button type="button" key={key} className={`tab ${mode === key ? "active" : ""}`} onClick={() => {setMode(key);setBrand("");setModel("");setYear("");setSelectedBrandId(null);setSelectedModelId(null);setSelectedMotor(null);setVehicleModels([]);setVehicleMotors([]);resetResults();}}>{labels[key]}</button>)}
+      </div>
+      <form onSubmit={submit}>
+        {mode === "vehicles" && vehicleBrands.length > 0 && <div className="searchrow extra vehicle-cascade">
+          <select value={selectedBrandId ?? ""} onChange={e => { const v = e.target.value; setSelectedBrandId(v ? Number(v) : null); setSelectedModelId(null); setSelectedMotor(null); resetResults(); }} aria-label="Araç markası">
+            <option value="">Marka seçin</option>
+            {vehicleBrands.map((b, i) => <option key={String(b.id ?? i)} value={String(b.id)}>{String(b.ad ?? "")}</option>)}
+          </select>
+          <select value={selectedModelId ?? ""} onChange={e => { const v = e.target.value; setSelectedModelId(v ? Number(v) : null); setSelectedMotor(null); resetResults(); }} disabled={!selectedBrandId || vehicleModelsLoading} aria-label="Araç modeli">
+            <option value="">{vehicleModelsLoading ? "Modeller yükleniyor..." : "Model seçin"}</option>
+            {vehicleModels.map((m, i) => <option key={String(m.id ?? i)} value={String(m.id)}>{String(m.tam_ad ?? m.ad ?? "")}</option>)}
+          </select>
+          <select value={selectedMotor ? String(selectedMotor.ktype) : ""} onChange={e => { const v = e.target.value; const motor = vehicleMotors.find(m => String(m.ktype) === v) ?? null; setSelectedMotor(motor); resetResults(); }} disabled={!selectedModelId || vehicleMotorsLoading} aria-label="Motor / tip">
+            <option value="">{vehicleMotorsLoading ? "Motorlar yükleniyor..." : "Motor / tip seçin"}</option>
+            {vehicleMotors.map((m, i) => <option key={String(m.ktype ?? i)} value={String(m.ktype)}>{[m.ad, m.motor_kodu, m.hacim_cc ? m.hacim_cc + " cc" : "", m.guc_hp ? m.guc_hp + " HP" : "", m.yakit].filter(Boolean).join(" · ")}</option>)}
+          </select>
+          <button type="button" className="secondary" disabled={!selectedMotor || loading} onClick={() => void loadVehicleParts(1)}>{loading ? "Yükleniyor..." : "Par�

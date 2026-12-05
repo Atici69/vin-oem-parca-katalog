@@ -1,0 +1,25 @@
+ray.from({length:8},(_,i)=><rect key={i} x="172" y="47" width="16" height="42" rx="7" transform={`rotate(${i*45} 180 180)`} className="disc-slot"/>)}<circle cx="180" cy="180" r="31" className="disc-center"/>{Array.from({length:5},(_,i)=><circle key={i} cx={180+Math.cos(i*Math.PI*2/5)*48} cy={180+Math.sin(i*Math.PI*2/5)*48} r="5" className="disc-bolt"/>)}</svg></div>
+          <div className="art-label label-top"><b>OE</b><span>ORİJİNAL REFERANS</span></div><div className="art-label label-bottom"><b>↗</b><span>MUADİL KATALOĞU</span></div><div className="art-coordinate">PA / 01 — PART IDENTIFICATION</div>
+        </div>
+        <div className={`hero-slide hero-slide-alt ${heroSlide===1?"is-active":""}`} aria-hidden={heroSlide!==1}>
+          <div className="slide-orbit"><svg viewBox="0 0 360 300" role="presentation"><path d="M180 40v48M180 212v48M70 150h48M242 150h48M102 72l34 34M224 194l34 34M258 72l-34 34M136 194l-34 34" className="slide-lines"/><circle cx="180" cy="150" r="94" className="slide-ring"/><circle cx="180" cy="150" r="62" className="slide-ring-inner"/><path d="M145 151l24 24 49-55" className="slide-check"/></svg></div>
+          <div className="slide-caption"><b>ŞASİDEN DOĞRU ARACA</b><span>17 haneli kimlik · Araç bilgisi · Parça araştırması</span></div><div className="art-coordinate">PA / 02 — VEHICLE IDENTIFICATION</div>
+        </div>
+        <div className="hero-slider-dots" aria-label="Ana görsel slaytları"><button type="button" className={heroSlide===0?"active":""} aria-label="Birinci görsel" onClick={()=>setHeroSlide(0)}/><button type="button" className={heroSlide===1?"active":""} aria-label="İkinci görsel" onClick={()=>setHeroSlide(1)}/></div>
+      </div>
+      <div className="hero-index"><b>01</b><span>PARÇA ATLASI</span><i/></div>
+    </section>
+    <section className="oem-confidence" aria-labelledby="oem-confidence-title">
+      <div className="confidence-copy">
+        <span className="confidence-kicker"><i/> PARÇA EŞLEŞTİRMEDE GÜVEN</span>
+        <h2 id="oem-confidence-title">Orijinal kodla <em>birebir eşleşmeyi</em> bulun.</h2>
+        <p>Aradığınız parçayı OEM numarasıyla karşılaştırın, eşleşen orijinal referansları ve muadil katalog kayıtlarını inceleyin. Aracınıza uygunluğu ise şasi, motor ve üretim kriterleriyle ayrıca doğrulayın.</p>
+        <div className="confidence-actions">
+          <a className="confidence-primary" href="#arama-paneli" onClick={()=>setMode("vin")}>Şasi ile parça bul <span>→</span></a>
+          <a className="confidence-link" href="#neden-uyar">Neden Uyan? <span>↗</span></a>
+        </div>
+        <div className="confidence-note"><b>Önemli:</b> OEM referansı eşleşmesi tek başına araç uyumluluğu garantisi değildir.</div>
+      </div>
+      <div className="confidence-visual confidence-carousel">
+        <div className={`confidence-slide ${confidenceSlide===0?"is-active":""}`} aria-hidden={confidenceSlide!==0}>
+          <
