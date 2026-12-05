@@ -1,3 +1,7 @@
+// emshcloud Katalog API istemcisi.
+// Parça verisi emshcloud'dan gelir; fiyat ve stok bilgisi ayrı olarak fiyatlar.csv
+// listesinden eşleştirilir (bkz. lib/pricing.ts).
+
 import type { CatalogSearchType } from "./types";
 
 const DEFAULT_BASE_URL = "https://katalog.emshcloud.com";
