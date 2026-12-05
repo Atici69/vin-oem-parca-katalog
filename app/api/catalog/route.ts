@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const querySchema = z.object({
-  op: z.enum(["brands", "vehicles", "analogs", "fitment", "vag-vin", "toyota-vin"]),
+  op: z.enum(["brands", "vehicles", "analogs", "fitment", "article-detail", "vag-vin", "toyota-vin"]),
   brand: z.preprocess((value) => typeof value === "string" && value.trim() === "" ? undefined : value, z.string().trim().min(1).max(80).optional()),
   model: z.preprocess((value) => typeof value === "string" && value.trim() === "" ? undefined : value, z.string().trim().min(1).max(100).optional()),
   year: z.coerce.number().int().min(1950).max(2100).optional(),
@@ -44,6 +44,9 @@ export async function GET(request: NextRequest) {
       case "fitment":
         if (!input.art_id) return NextResponse.json({ ok: false, error: "Uyumluluk sorgusu için art_id gerekli." }, { status: 400 });
         path = `/aftermarket/articles/${input.art_id}/vehicles?page=${input.page}&per_page=100&lang=en`; cost = "2 tokens"; break;
+      case "article-detail":
+        if (!input.art_id) return NextResponse.json({ ok: false, error: "Parça detayı için art_id gerekli." }, { status: 400 });
+        path = `/aftermarket/articles/${input.art_id}?lang=en`; cost = "2 tokens"; break;
       case "vag-vin":
         if (!input.vin) return NextResponse.json({ ok: false, error: "17 karakterli VIN gerekli." }, { status: 400 });
         path = `/vag/vin/${encodeURIComponent(input.vin)}`; cost = "50 tokens"; break;
