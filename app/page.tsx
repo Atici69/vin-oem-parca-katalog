@@ -297,9 +297,9 @@ export default function Home() {
     <section className="hero">
       <div className="hero-copy">
         <div className="eyebrow"><span/> OTOMOTİV PARÇA KEŞİF PLATFORMU</div>
-        <h1>Aracınızı tanıyın.<br/><em>Doğru parçaya</em> ulaşın.</h1>
-        <p className="sub">Şasi numarasından araç bilgilerini çözümleyin; OEM numarası, muadil seçenekler ve katalog uyumluluğunu tek yerde araştırın.</p>
-        <div className="hero-actions"><a className="hero-primary" href="#arama-paneli" onClick={()=>setMode("vin")}>Şasi numarasıyla başla <span>→</span></a><a className="hero-secondary" href="#arama-paneli" onClick={()=>setMode("oem")}>Parça numarası ara</a></div>
+        <h1>Şasi numaranızı yazın,<br/><em>aracınızı tanıyalım.</em></h1>
+        <p className="sub">Ruhsattaki 17 haneli şasi numarasından aracınızın marka, model, kasa ve mevcut katalog verilerindeki donanım bilgilerini çözümleyin. Model yılı, motor ve kuşak karışıklığını azaltarak doğru parçaya ulaşın.</p>
+        <div className="hero-actions"><a className="hero-primary" href="#arama-paneli" onClick={()=>setMode("vin")}>Şasi ile parça bul <span>→</span></a><a className="hero-secondary" href="#ozellikler">Nasıl çalışır?</a></div>
         <div className="hero-proof"><span>●</span> Kaynak bilgisi görünür <i/> <span>●</span> Uyumluluk ayrı doğrulanır</div>
       </div>
       <div className="hero-art" aria-hidden="true">
