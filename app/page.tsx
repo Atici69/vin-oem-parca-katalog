@@ -58,7 +58,9 @@ export default function Home() {
     return data;
   }
   async function submit(event: FormEvent) {
-    event.preventDefault(); resetResults(); setLoading(true);
+    event.preventDefault();
+    if (mode === "analogs" && !brand.trim()) { setError("Muadil araması için marka gerekli. OEM numarası için araç markasını (örn. VW), aftermarket numarası için parça üreticisini (örn. BOSCH) girin."); return; }
+    resetResults(); setLoading(true);
     try {
       if (mode === "vin") {
         const data = await api(`/api/vin?vin=${encodeURIComponent(query)}`);
@@ -132,14 +134,14 @@ export default function Home() {
     </section>
     <section className="panel">
       <div className="tabs">
-        {(Object.keys(labels) as Mode[]).map(key => <button type="button" key={key} className={`tab ${mode === key ? "active" : ""}`} onClick={() => {setMode(key);resetResults();}}>{labels[key]}</button>)}
+        {(Object.keys(labels) as Mode[]).map(key => <button type="button" key={key} className={`tab ${mode === key ? "active" : ""}`} onClick={() => {setMode(key);setBrand("");setModel("");setYear("");resetResults();}}>{labels[key]}</button>)}
       </div>
       <form onSubmit={submit}>
         {mode === "vehicles" && <div className="searchrow extra"><input value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Marka (örn. VW, BMW, TOYOTA)"/><input value={model} onChange={e=>setModel(e.target.value)} placeholder="Model (örn. Golf, Corolla)"/><input value={year} onChange={e=>setYear(e.target.value)} placeholder="Yıl" inputMode="numeric"/></div>}
         {mode === "analogs" && <div className="searchrow extra"><input value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Araç markası veya parça üreticisi (örn. HYUNDAI, BOSCH)"/></div>}
         {mode !== "brands" && <div className="searchrow">
           <input value={query} onChange={e=>setQuery(e.target.value.toUpperCase())} placeholder={mainPlaceholder} maxLength={mode === "vin" ? 17 : 64} aria-label="Arama değeri"/>
-          <button className="primary" disabled={loading || (mode !== "vehicles" && !query.trim()) || (mode === "vehicles" && !brand.trim() && !model.trim() && !year.trim())}>{loading ? "Sorgulanıyor..." : "Sorgula"}</button>
+          <button className="primary" disabled={loading || (mode !== "vehicles" && !query.trim()) || (mode === "vehicles" && !brand.trim() && !model.trim() && !year.trim()) || (mode === "analogs" && !brand.trim())}>{loading ? "Sorgulanıyor..." : "Sorgula"}</button>
         </div>}
         {mode === "brands" && <button className="primary" disabled={loading} type="submit">{loading ? "Yükleniyor..." : "708+ marka kataloğunu getir"}</button>}
         <p className="hint">
