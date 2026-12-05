@@ -1,5 +1,5 @@
 export type CatalogSearchType = "oe" | "article";
-export type CatalogProviderId = "plan.parts";
+export type CatalogProviderId = "plan.parts" | "emshcloud";
 export type CatalogProviderResult = {
   provider: CatalogProviderId;
   query: string;
