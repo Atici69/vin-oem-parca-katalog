@@ -75,6 +75,22 @@ export async function decodeVin(input: string): Promise<VehicleDecode> {
     SAJ: { make: "Jaguar", manufacturer: "Jaguar Land Rover Limited" },
     SAL: { make: "Land Rover", manufacturer: "Jaguar Land Rover Limited" },
     WP0: { make: "Porsche", manufacturer: "Dr. Ing. h.c. F. Porsche AG" },
+    JTD: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
+    JTE: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
+    JTF: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
+    JTG: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
+    JTH: { make: "Lexus", manufacturer: "Toyota Motor Corporation" },
+    JTJ: { make: "Lexus", manufacturer: "Toyota Motor Corporation" },
+    JTK: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
+    JTL: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
+    JTM: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
+    JTN: { make: "Toyota", manufacturer: "Toyota Motor Corporation" },
+    JT8: { make: "Lexus", manufacturer: "Toyota Motor Corporation" },
+    VNK: { make: "Toyota", manufacturer: "Toyota Motor Manufacturing France" },
+    SB1: { make: "Toyota", manufacturer: "Toyota Motor Manufacturing UK" },
+    NMT: { make: "Toyota", manufacturer: "Toyota Motor Manufacturing Turkey" },
+    TMA: { make: "Hyundai", manufacturer: "Hyundai Motor Manufacturing Czech" },
+    U5Y: { make: "Kia", manufacturer: "Kia Slovakia" },
   };
   const wmi = europeanWmi[vin.slice(0, 3)];
   if (wmi) {
