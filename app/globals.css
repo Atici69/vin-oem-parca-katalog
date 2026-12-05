@@ -152,3 +152,20 @@ body{background:#f3f6f7;color:var(--ink)}
 .confidence-stamp{position:absolute;right:2px;bottom:0;color:#86a5a4;font:700 8px ui-monospace,monospace;letter-spacing:1.3px}
 @media(max-width:760px){.oem-confidence{grid-template-columns:1fr;gap:6px;padding:27px 23px}.confidence-visual{min-height:230px;margin-top:6px}.confidence-visual svg{max-width:390px}.confidence-copy h2{font-size:31px}}
 @media(max-width:420px){.confidence-visual{min-height:195px}.confidence-visual svg{width:112%}.confidence-actions{gap:14px}}
+
+
+/* Marka seçici: özgün amblem kartları */
+.maker-rail{display:block;padding:15px 17px 17px;border:1px solid #e4ebeb;border-radius:15px;background:linear-gradient(110deg,#fff 0%,#f5f9f8 100%);box-shadow:0 7px 24px #153e4a08}
+.maker-label{display:block;margin:0 0 12px;color:#758991;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.maker-list{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.maker-card{position:relative;display:flex;min-width:0;min-height:76px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 5px;border:1px solid #e5ebeb;border-radius:10px;background:#fff;color:#244653;transition:transform .18s,border-color .18s,box-shadow .18s,background .18s}
+.maker-card:hover{transform:translateY(-3px);border-color:#a9ceca;background:#fafffe;box-shadow:0 8px 18px #164b5012}
+.maker-symbol{display:grid;place-items:center;min-width:31px;height:30px;padding:0 5px;border-radius:8px;background:#eaf3f2;color:#155e65;font:800 14px Manrope,sans-serif;letter-spacing:-.5px}
+.maker-card:nth-child(3n) .maker-symbol{background:#fff0e6;color:#d96f32}
+.maker-card:nth-child(4n) .maker-symbol{border-radius:50%;background:#edf0f5;color:#35465c}
+.maker-name{max-width:100%;overflow:hidden;color:#536875;font-size:8px;font-weight:800;letter-spacing:.3px;text-overflow:ellipsis;white-space:nowrap}
+.maker-arrow{position:absolute;top:5px;right:7px;color:#c0ccce;font-size:10px;opacity:0;transition:opacity .18s}
+.maker-card:hover .maker-arrow,.maker-card:focus-visible .maker-arrow{opacity:1}
+.maker-card:focus-visible{outline:3px solid #16818a44;outline-offset:2px}
+@media(max-width:1050px){.maker-list{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){.maker-rail{padding:13px 11px}.maker-list{display:flex;overflow-x:auto;padding:1px 1px 7px;scroll-snap-type:x mandatory}.maker-card{flex:0 0 84px;scroll-snap-align:start;min-height:72px}.maker-name{font-size:7px}}
