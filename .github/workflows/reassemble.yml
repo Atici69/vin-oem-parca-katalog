@@ -1,0 +1,31 @@
+name: Reassemble chunks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reassemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble emshcloud.ts
+        run: |
+          cat chunks/emshcloud.ts.* > lib/catalog/emshcloud.ts
+          rm -f chunks/emshcloud.ts.*
+      - name: Reassemble route.ts
+        run: |
+          cat chunks/route.ts.* > app/api/catalog/route.ts
+          rm -f chunks/route.ts.*
+      - name: Reassemble page.tsx
+        run: |
+          cat chunks/page.tsx.* > app/page.tsx
+          rm -f chunks/page.tsx.*
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Reassemble chunked files" || echo "Nothing to commit"
+          git push
