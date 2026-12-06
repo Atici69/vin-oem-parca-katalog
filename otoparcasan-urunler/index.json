@@ -1,1 +1,61 @@
-{"categories":["dis-aksesuar","yag-sivilar","elektrik-ses","filtreler","debriyaj-sanziman","aydinlatma","motor-aksam","sogutma-klima","fren-sistemi","kaporta-panel","suspansiyon-direksiyon"],"totalProducts":8460}
+{
+  "source": "otoparcasan.com (via otohanem.com.tr API)",
+  "totalProducts": 8460,
+  "categories": [
+    {
+      "name": "suspansiyon-direksiyon",
+      "count": 2552,
+      "file": "suspansiyon-direksiyon.json"
+    },
+    {
+      "name": "kaporta-panel",
+      "count": 1863,
+      "file": "kaporta-panel.json"
+    },
+    {
+      "name": "fren-sistemi",
+      "count": 1115,
+      "file": "fren-sistemi.json"
+    },
+    {
+      "name": "sogutma-klima",
+      "count": 951,
+      "file": "sogutma-klima.json"
+    },
+    {
+      "name": "motor-aksam",
+      "count": 891,
+      "file": "motor-aksam.json"
+    },
+    {
+      "name": "aydinlatma",
+      "count": 409,
+      "file": "aydinlatma.json"
+    },
+    {
+      "name": "debriyaj-sanziman",
+      "count": 222,
+      "file": "debriyaj-sanziman.json"
+    },
+    {
+      "name": "filtreler",
+      "count": 213,
+      "file": "filtreler.json"
+    },
+    {
+      "name": "elektrik-ses",
+      "count": 183,
+      "file": "elektrik-ses.json"
+    },
+    {
+      "name": "dis-aksesuar",
+      "count": 55,
+      "file": "dis-aksesuar.json"
+    },
+    {
+      "name": "yag-sivilar",
+      "count": 6,
+      "file": "yag-sivilar.json"
+    }
+  ]
+}
